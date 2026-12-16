@@ -1,67 +1,10 @@
----
-/** 04 · The place and the years. */
-import type { Invitation } from '@/lib/data';
-import ReviewNote from './ReviewNote.astro';
-
-interface Props {
-  invitation: Invitation;
-}
-const { story } = Astro.props.invitation;
-const set = (file: string, widths: number[], ext: string) =>
-  widths.map((w) => `/assets/img/edit/${file}-${w}.${ext} ${w}w`).join(', ');
----
-
-<section class="night story" id="lovestory" aria-labelledby="story-heading">
+<section class="story" id="lovestory" aria-labelledby="story-heading">
   <div class="wrap">
-    <h2 class="chapter-title" id="story-heading">
-      {story.title}
-    </h2>
-    <figure class="story__place">
-      <picture>
-        <source
-          media="(min-width: 700px)"
-          type="image/webp"
-          width="2048"
-          height="1024"
-          srcset={set('d-place', [800, 1280, 2048], 'webp')}
-          sizes="min(1248px, 100vw - 80px)"
-        />
-        <source
-          media="(min-width: 700px)"
-          width="2048"
-          height="1024"
-          srcset={set('d-place', [800, 1280, 2048], 'jpg')}
-          sizes="min(1248px, 100vw - 80px)"
-        />
-        <source
-          type="image/webp"
-          width="1829"
-          height="1372"
-          srcset={set('d-place-m', [440, 720], 'webp')}
-          sizes="calc(100vw - 40px)"
-        />
-        <img
-          src="/assets/img/edit/d-place-m-720.jpg"
-          srcset={set('d-place-m', [440, 720], 'jpg')}
-          sizes="calc(100vw - 40px)"
-          width="1829"
-          height="1372"
-          loading="lazy"
-          decoding="async"
-          alt={story.placeAlt}
-        />
-      </picture>
-    </figure>
-    <ReviewNote text={story.note} />
-
-    <ol class="years">
-      {story.years.map((y) => (
-        <li class="year">
-          <p class="year__date">{y.date}</p>
-          <h3 class="year__title">{y.title}</h3>
-          <p class="year__text">{y.text}</p>
-        </li>
-      ))}
-    </ol>
+    <h2 class="chapter-title" id="story-heading" data-text="cerita.judul"></h2>
+    <picture class="story__place">
+      <source media="(orientation: portrait)" />
+      <img width="2048" height="1024" loading="lazy" decoding="async" alt="" data-photo="cerita" />
+    </picture>
+    <ol class="years"></ol>
   </div>
 </section>

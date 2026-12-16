@@ -1,11 +1,21 @@
 # Rendy & Dinar · Wedding invitation
 
-The "In two hands" invitation, built with [Astro](https://astro.build) as a fully static site.
-It deploys to **Cloudflare Workers static assets**, and RSVP replies can go to **Supabase**.
-The setup mirrors the `mayayoga` project.
+The claire invitation (Indonesian edition, with `undangan.json`, the loading intro and the
+curtain opening), moved to [Astro](https://astro.build) as a fully static site. It deploys to
+**Cloudflare Workers static assets**, and RSVP replies can go to **Supabase**. The tooling mirrors
+the `mayayoga` project; the page, styles, scripts and content are claire's own.
 
-**Status: private preview.** Photos, film and music are placeholders from the old demo and several
-facts are unconfirmed. See [REVIEW_NOTES.md](REVIEW_NOTES.md) for what blocks a guest release.
+What changed in the move:
+
+- `undangan.json` now lives in `src/content/undangan.json`. It is checked against
+  `src/lib/data/schema.ts` on every build and bundled into the page, so there is no `fetch`, and
+  `offline.js` / `scripts/offline.mjs` are no longer needed. Edit the JSON and the dev server
+  reloads.
+- The scripts in `src/scripts/` are the same code, now ES modules (`export` / `import` instead of
+  globals), bundled and cache-busted by Astro.
+- Styles are in `src/styles/`, images, fonts and media in `public/assets/` (same `assets/…` paths).
+- Opening `dist/index.html` straight from disk (`file://`) does not work; use `npm run dev` or
+  `npm run preview`.
 
 ## Run it
 
@@ -26,26 +36,24 @@ Other scripts: `npm run lint`, `npm run format`, `npm test`.
 ```
 public/
   _headers              Cloudflare response headers (security, caching, noindex)
-  assets/fonts|img|media  original files and the 64 art-directed derivatives (img/edit/)
-  assets/js/wishes-data.json  sample wishes, preview only
+  assets/fonts|img|media  images, fonts, music and film (img/edit/ holds the cropped versions)
 src/
-  content/invitation.json   all wording, names, events, gifts, album: edit content here
-  components/               one component per section (Opening, Couple, Story, Details, Rsvp,
-                            Gifts, Film, Album, Closing) plus Dialogs, Rail, ReviewNote
+  content/undangan.json     all wording, names, events, gifts, album: edit content here
+  components/               one component per part of the page (Cover, Prologue, Couple, Story,
+                            Details, Rsvp, Gifts, Film, Album, Closing, Dialogs)
   layouts/Base.astro        <head> and global styles
   lib/data/                 schema (Zod), content loader, delivery config, Supabase client
   pages/index.astro, 404.astro
-  scripts/                  the page scripts (guest, dialogs, motion, main, rsvp, gallery)
-  styles/                   reset, fonts, main, components
+  scripts/                  data, guest, dialogs, motion, intro, rsvp, gallery, main (entry)
+  styles/                   reset, fonts, main, opening, components
 supabase/                   SQL migration and setup notes
 tests/unit/                 Vitest
 wrangler.jsonc              Cloudflare Workers static assets config
 ```
 
-`src/content/invitation.json` is checked against `src/lib/data/schema.ts` on every build. The build
-fails if, for example, an event is marked confirmed without a start and end, or gift details are
-approved while an account number is missing. Review notes (`note` fields) show only while
-`"edition": "preview"`.
+The build fails if `undangan.json` is wrong, for example an event that ends before it starts, an
+event pointing at a `lokasi` that does not exist, `terverifikasi: true` with an account number
+that is not plain digits, or an `assets/…` path that is not in `public/` (unit test).
 
 ## Replies and wishes
 
@@ -53,8 +61,8 @@ Chosen at build time with `PUBLIC_DATA_SOURCE` (see `.env.example`):
 
 | Value | What happens |
 |---|---|
-| `static` (default) | No backend. A reply is saved in the guest's browser only and the page says so. |
-| `supabase` | Replies are inserted into Supabase; approved, shared wishes are read back. The page wording switches to "Send reply" / "sent". |
+| `static` (default) | No backend. A reply is saved in the guest's browser only ("Simpan di perangkat ini"), and the guestbook shows `rsvp.ucapan` from `undangan.json` plus wishes saved on that device. |
+| `supabase` | Replies are inserted into Supabase ("Kirim jawaban" / "sudah terkirim"). The guestbook shows only wishes the guest chose to share and you approved; `rsvp.ucapan` is not shown. |
 
 Supabase setup is in [supabase/README.md](supabase/README.md). The browser uses only the public anon
 key; row level security lets it insert replies and nothing else.
@@ -74,4 +82,4 @@ repository**) with build command `npm run build` and deploy command `npx wrangle
 time, so redeploy after changing them.
 
 The site is served at `https://claire.<your-subdomain>.workers.dev` until a custom domain is added.
-`public/_headers` sends `noindex` while this is a private preview.
+`public/_headers` sends `noindex`; remove that line when the invitation may be found by search.

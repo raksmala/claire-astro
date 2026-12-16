@@ -9,3 +9,6 @@ src/scripts
 src/styles
 *.md
 public
+
+# Content file as the couple edits it
+src/content/undangan.json

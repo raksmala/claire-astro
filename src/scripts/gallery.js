@@ -1,15 +1,37 @@
-/* Album viewer · enhances the ordered links in #album-list (one list feeds the
-   five prints and the complete viewer). Opens by index, decodes on demand,
-   wraps with arrows, and delegates focus and locking to dialogs.js (I2–I4). */
-(() => {
+export function initGallery(items) {
+  const prints = document.getElementById("gallery-masonry");
+  if (!items.length) {
+    document.getElementById("gallery").hidden = true;
+    return;
+  }
+  const featured = items.filter(item => item.urutan > 0).sort((a, b) => a.urutan - b.urutan);
+  const selection = featured.length && window.RDDialogs?.supported ? featured : items;
+  selection.forEach((item, i) => {
+    const link = document.createElement("a");
+    link.href = item.src;
+    link.dataset.index = items.indexOf(item);
+    link.className = "print";
+    const img = new Image();
+    img.loading = "lazy";
+    img.decoding = "async";
+    img.alt = item.alt || "Foto " + (i + 1);
+    img.src = item.pratinjau || item.src;
+    const frame = document.createElement("span");
+    frame.className = "print__frame";
+    frame.append(img);
+    const number = document.createElement("span");
+    number.className = "print__no";
+    number.textContent = String(i + 1).padStart(2, "0") + " /";
+    link.append(frame, number);
+    prints.append(link);
+  });
+
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
   const phone = window.matchMedia("(max-width: 699px)");
 
   function init() {
     const Dialogs = window.RDDialogs;
     const viewer = document.getElementById("lightbox");
-    const links = [...document.querySelectorAll("#album-list a")];
-    const items = links.map((a, i) => ({ src: a.getAttribute("href"), alt: a.dataset.alt || `Photo ${i + 1}` }));
     document.querySelectorAll("[data-album-count]").forEach((el) => { el.textContent = String(items.length); });
     if (!viewer || !items.length || !Dialogs?.supported) return; // plain links keep working
 
@@ -38,7 +60,7 @@
       clearFade();
       const img = new Image();
       img.className = "viewer__img";
-      img.alt = item.alt;
+      img.alt = item.alt || "Foto " + (index + 1);
       img.decoding = "async";
       img.src = item.src;
       const ready = typeof img.decode === "function" ? img.decode() : new Promise((res, rej) => { img.onload = res; img.onerror = rej; });
@@ -54,18 +76,18 @@
         } else {
           old?.remove();
         }
-        count.textContent = `${index + 1} of ${items.length}`;
+        count.textContent = `${index + 1} dari ${items.length}`;
       }, () => {
         if (my !== token || !viewer.open) return;
         current()?.remove();
         errorBox.hidden = false;
-        count.textContent = `${index + 1} of ${items.length} · not loaded`;
+        count.textContent = `${index + 1} dari ${items.length} · gagal dimuat`;
       });
     }
 
     function open(i, opener) {
       stage.querySelectorAll(".viewer__img").forEach((n) => n.remove());
-      count.textContent = `${((i % items.length) + items.length) % items.length + 1} of ${items.length}`;
+      count.textContent = `${((i % items.length) + items.length) % items.length + 1} dari ${items.length}`;
       Dialogs.open(viewer, {
         opener,
         onClose: () => { token++; clearFade(); stage.querySelectorAll(".viewer__img").forEach((n) => n.remove()); },
@@ -82,22 +104,20 @@
       if (e.key === "ArrowRight") { e.preventDefault(); show(index + 1); }
     });
 
-    document.querySelectorAll(".print[data-index], #btn-album-all, #album-list a").forEach((a) => {
+    document.querySelectorAll(".print[data-index], #btn-album-all").forEach((a) => {
       a.addEventListener("click", (e) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return; // let new-tab gestures through
         e.preventDefault();
-        const i = a.dataset.index != null ? Number(a.dataset.index) : links.indexOf(a);
+        const i = Number(a.dataset.index || 0);
         open(Number.isInteger(i) && i >= 0 ? i : 0, a);
       });
     });
 
-    document.getElementById("album-index")?.classList.add("is-enhanced");
     const all = document.getElementById("btn-album-all");
     if (all) all.hidden = false;
 
     window.ClaireGallery = { open, get index() { return index; }, items };
   }
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
-  else init();
-})();
+  init();
+}

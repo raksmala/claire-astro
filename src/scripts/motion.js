@@ -1,228 +1,194 @@
-/* Motion · optional visual effects only (O1–O3, S1, C1).
-   Receives semantic state from main.js; any failure leaves the still layout.
-   Timings: MOTION_BLUEPRINT.md. */
-(() => {
-  const reduceMQ = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const phoneMQ = window.matchMedia("(max-width: 699px)");
-  const deskMQ = window.matchMedia("(min-width: 1024px)");
-  const EASE = {
-    clear: "cubic-bezier(.4,0,1,1)",
-    open: "cubic-bezier(.65,0,.2,1)",
-    settle: "cubic-bezier(.22,1,.36,1)",
-  };
-  let railBottom = () => 0;
-  let lastJump = -Infinity;
+const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+const settle = "cubic-bezier(.35,.04,.2,1)";
+const sweep = "cubic-bezier(.63,0,.24,1)";
 
-  const canAnimate = () => typeof Element.prototype.animate === "function";
-  const allowed = () => !reduceMQ.matches && canAnimate();
+function animateIn(element, frames, duration, delay = 0, easing = settle) {
+  if (motionPreference.matches || !element?.animate) return;
+  return element.animate(frames, { duration, delay, easing, fill: "backwards" });
+}
 
-  /* ------------------------------------------------------------------------
-     O · The same instant, wider
-     ------------------------------------------------------------------------ */
-  let opening = null; // { anims, cleanup }
+function initMarquee(seconds) {
+  const marquee = document.querySelector(".marquee");
+  const track = marquee.querySelector(".marquee__track");
+  const unit = track.querySelector(".marquee__unit");
+  const toggle = document.getElementById("pause-motion");
+  let paused = false;
+  let visible = true;
+  let count = 0;
 
-  function canOpen(frame) {
-    if (!allowed() || !frame) return false;
-    try {
-      return CSS.supports("clip-path", "inset(1% 1% 1% 1%)");
-    } catch { return false; }
+  function update() {
+    track.style.animationPlayState = paused || !visible ? "paused" : "running";
+    toggle.hidden = motionPreference.matches;
+    toggle.dataset.paused = String(paused);
+    toggle.setAttribute("aria-label", paused ? "Lanjutkan teks berjalan" : "Jeda teks berjalan");
   }
-
-  function settleOpening() {
-    if (!opening) return;
-    const o = opening;
-    opening = null;
-    o.anims.forEach((a) => { try { a.finish(); } catch { /* noop */ } try { a.cancel(); } catch { /* noop */ } });
-    o.cleanup();
+  function fill() {
+    if (motionPreference.matches) return;
+    const width = unit.getBoundingClientRect().width;
+    if (!width) return;
+    const period = Math.max(5, Number(seconds) || 19);
+    const viewport = marquee.clientWidth;
+    const copies = Math.max(1, Math.ceil(viewport / width));
+    // Centre a complete pair of names as the cover clears, even on narrow phones.
+    const title = unit.firstElementChild.getBoundingClientRect().width;
+    const offset = ((viewport - title) / 2 / width * period + 2.7) % period;
+    track.style.animationDelay = (offset - period) + "s";
+    track.style.setProperty("--period", period * copies + "s");
+    if (copies === count) return;
+    count = copies;
+    const group = track.firstElementChild;
+    group.replaceChildren(unit);
+    for (let i = 1; i < copies; i++) group.append(unit.cloneNode(true));
+    // Both halves have identical subpixel widths, even while webfonts load.
+    track.replaceChildren(group, group.cloneNode(true));
   }
-
-  function openOpening({ section, frame, parts, caption, fromClip }) {
-    settleOpening();
-    if (!canOpen(frame) || !fromClip || fromClip === "none") return;
-    const m = phoneMQ.matches;
-    const T = m
-      ? { o1: [0, 120], o2: [120, 680], o3: [560, 340], y: 8 }
-      : { o1: [0, 160], o2: [160, 920], o3: [760, 440], y: 12 };
-    const anims = [];
-    try {
-      // O1 · make space on the paper. Visible only while the fade runs.
-      parts.forEach((p) => {
-        anims.push(p.animate(
-          [{ opacity: 1, visibility: "visible" }, { opacity: 0, visibility: "visible" }],
-          { delay: T.o1[0], duration: T.o1[1], easing: EASE.clear, fill: "backwards" },
-        ));
-      });
-      // O2 · only the rectangular inset changes; image size and position fixed.
-      anims.push(frame.animate(
-        [{ clipPath: fromClip }, { clipPath: "inset(0% 0% 0% 0%)" }],
-        { delay: T.o2[0], duration: T.o2[1], easing: EASE.open, fill: "backwards" },
-      ));
-      // O3 · sign the scene.
-      anims.push(caption.animate(
-        [{ opacity: 0, transform: `translateY(${T.y}px)` }, { opacity: 1, transform: "none" }],
-        { delay: T.o3[0], duration: T.o3[1], easing: EASE.settle, fill: "backwards" },
-      ));
-    } catch {
-      anims.forEach((a) => a.cancel());
-      return;
-    }
-
-    const startY = window.scrollY;
-    const onScroll = () => { if (Math.abs(window.scrollY - startY) > window.innerHeight * 0.35) settleOpening(); };
-    const onHide = () => { if (document.hidden) settleOpening(); };
-    const onResize = () => settleOpening();
-    const onFocusOut = (e) => { if (e.relatedTarget && !section.contains(e.relatedTarget)) settleOpening(); };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    document.addEventListener("visibilitychange", onHide);
-    window.addEventListener("resize", onResize);
-    section.addEventListener("focusout", onFocusOut);
-    const cleanup = () => {
-      window.removeEventListener("scroll", onScroll);
-      document.removeEventListener("visibilitychange", onHide);
-      window.removeEventListener("resize", onResize);
-      section.removeEventListener("focusout", onFocusOut);
-    };
-    opening = { anims, cleanup };
-    Promise.all(anims.map((a) => a.finished)).then(() => {
-      if (opening && opening.anims === anims) { opening = null; cleanup(); }
-    }, () => { /* cancelled */ });
+  toggle.addEventListener("click", () => { paused = !paused; update(); });
+  motionPreference.addEventListener("change", () => { update(); fill(); });
+  if (window.ResizeObserver) {
+    const resize = new ResizeObserver(fill);
+    resize.observe(marquee);
+    resize.observe(unit);
+  } else {
+    window.addEventListener("resize", fill);
+    document.fonts?.ready.then(fill);
   }
+  if (window.IntersectionObserver) {
+    const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; update(); });
+    observer.observe(marquee);
+  }
+  fill();
+  update();
+}
 
-  /* ------------------------------------------------------------------------
-     S1 · both portraits come to rest beside one reading (D only)
-     ------------------------------------------------------------------------ */
-  const S1 = (() => {
-    let spread, rowRef, b, c, io = null, near = false, raf = 0, on = false;
+// Scrub the opening by distance so the same composition returns on scrolling up.
+function initPrologue() {
+  if (!window.CSS?.supports("height", "100svh")) return;
+  const scene = document.querySelector(".prologue");
+  const hero = scene.querySelector(".hero");
+  const actions = hero.querySelector(".hero__bottom");
+  const vow = scene.querySelector(".vow");
+  if (vow.hidden) return;
+  const words = vow.querySelector(".vow__text");
+  const strip = vow.querySelector(".vow__photos");
+  const photos = [...strip.children];
+  const fades = [[.47, .72], [.25, .36], [.25, .4]];
+  const between = (start, end, value) => Math.max(0, Math.min(1, (value - start) / (end - start)));
+  let scheduled = false;
+  let past = false;
 
-    function eligible() {
-      if (!spread || !b || !c || !allowed() || !deskMQ.matches) return false;
-      const H = window.innerHeight - railBottom();
-      if (H < 600) return false;
-      const bi = b.querySelector("img"), ci = c.querySelector("img");
-      if (!bi || !ci || (bi.complete && !bi.naturalWidth) || (ci.complete && !ci.naturalWidth)) return false;
-      // Zoom collision: photos must sit beside the reading, not over it.
-      const reading = spread.querySelector(".reading")?.getBoundingClientRect();
-      const br = b.getBoundingClientRect(), cr = c.getBoundingClientRect();
-      if (reading && (br.right + 24 > reading.left || cr.left - 24 < reading.right)) return false;
-      return true;
-    }
-
-    function write() {
-      raf = 0;
-      if (!on) return;
-      const rb = railBottom();
-      const H = window.innerHeight - rb;
-      const y = rowRef.getBoundingClientRect().top - rb;
-      const p = Math.min(1, Math.max(0, (0.9 * H - y) / (0.65 * H)));
-      const d = 16 * (1 - p);
-      b.style.transform = `translate3d(0, ${d.toFixed(2)}px, 0)`;
-      c.style.transform = `translate3d(0, ${(-d).toFixed(2)}px, 0)`;
-    }
-    const request = () => { if (near && on && !raf) raf = requestAnimationFrame(write); };
-
-    function disable() {
-      on = false;
-      spread?.classList.remove("s1-on");
-      if (b) b.style.transform = "";
-      if (c) c.style.transform = "";
-      if (raf) { cancelAnimationFrame(raf); raf = 0; }
-    }
-    function evaluate() {
-      if (eligible()) {
-        if (!on) { on = true; spread.classList.add("s1-on"); }
-        request();
-        if (!near) write();
-      } else disable();
-    }
-
-    function init() {
-      spread = document.getElementById("spread");
-      b = spread?.querySelector('[data-s1="b"]');
-      c = spread?.querySelector('[data-s1="c"]');
-      rowRef = spread?.querySelector(".person--b");
-      if (!spread || !b || !c || !rowRef) return;
-      if ("IntersectionObserver" in window) {
-        io = new IntersectionObserver(([entry]) => {
-          near = entry.isIntersecting;
-          if (near) request();
-        }, { rootMargin: "100% 0px 100% 0px" });
-        io.observe(spread);
-      } else return; // static composition
-      window.addEventListener("scroll", request, { passive: true });
-      let rz = 0;
-      window.addEventListener("resize", () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(evaluate); }, { passive: true });
-      window.addEventListener("pageshow", evaluate);
-      spread.querySelectorAll("img").forEach((img) => img.addEventListener("error", evaluate));
-      evaluate();
-    }
-    return { init, evaluate, disable };
-  })();
-
-  /* ------------------------------------------------------------------------
-     C1 · the last frame settles (once, scrolling forward only)
-     ------------------------------------------------------------------------ */
-  const C1 = (() => {
-    let print, io = null, done = false, lastY = window.scrollY, dir = 0;
-    window.addEventListener("scroll", () => {
-      const y = window.scrollY;
-      if (y !== lastY) dir = y > lastY ? 1 : -1;
-      lastY = y;
-    }, { passive: true });
-
-    function observe() {
-      io?.disconnect();
-      if (done || !print || !allowed() || !("IntersectionObserver" in window)) return;
-      const top = Math.round(railBottom());
-      const usable = window.innerHeight - top;
-      const bottom = Math.round(usable * 0.15);
-      let first = true;
-      io = new IntersectionObserver(([entry]) => {
-        if (first) { first = false; if (entry.isIntersecting) { finish(); return; } }
-        if (!entry.isIntersecting || done) return;
-        finish();
-        const img = print.querySelector("img");
-        const jumped = performance.now() - lastJump < 1200;
-        if (dir <= 0 || jumped || !img || !img.complete || !img.naturalWidth || !allowed()) return;
-        const m = phoneMQ.matches;
-        print.animate(
-          [{ transform: `translateY(${m ? 4 : 8}px)` }, { transform: "none" }],
-          { duration: m ? 300 : 420, easing: EASE.settle },
-        );
-      }, { rootMargin: `-${top}px 0px -${bottom}px 0px`, threshold: 0 });
-      io.observe(print);
-    }
-    function finish() { done = true; io?.disconnect(); io = null; }
-    function init() {
-      print = document.getElementById("print-g");
-      observe();
-      let rz = 0;
-      window.addEventListener("resize", () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(observe); }, { passive: true });
-    }
-    return { init, observe, stop: () => io?.disconnect() };
-  })();
-
-  function onPreferenceChange() {
-    if (reduceMQ.matches) {
-      settleOpening();
-      S1.disable();
-      C1.stop();
+  function paint() {
+    scheduled = false;
+    if (motionPreference.matches) return;
+    const bounds = vow.getBoundingClientRect();
+    if (past && bounds.bottom < 0) return;
+    past = bounds.bottom < 0;
+    const height = strip.getBoundingClientRect().height;
+    if (!height) return;
+    const scroll = -bounds.top / height;
+    const opacity = photos.map((photo, i) => {
+      const box = photo.getBoundingClientRect();
+      return between(...fades[i], (height - box.top) / (height + box.height));
+    });
+    const covered = -bounds.top >= actions.offsetHeight;
+    if (actions.inert !== covered) actions.inert = covered;
+    hero.style.opacity = 1 - between(0, .5, scroll);
+    words.style.opacity = between(.206, 1.03, scroll) * (1 - between(2.12, 2.48, scroll));
+    photos.forEach((photo, i) => { photo.style.opacity = opacity[i]; });
+  }
+  function schedule() {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(paint);
+  }
+  function measure() {
+    if (motionPreference.matches) return;
+    // On a short screen the invitation must scroll to its last line before pinning.
+    hero.style.setProperty("--hero-height", hero.offsetHeight + "px");
+    paint();
+  }
+  function configure() {
+    scene.classList.toggle("is-pinned", !motionPreference.matches);
+    if (motionPreference.matches) {
+      window.removeEventListener("scroll", schedule);
+      actions.inert = false;
+      for (const el of [hero, words, ...photos]) el.style.removeProperty("opacity");
     } else {
-      S1.evaluate();
-      C1.observe();
+      past = false;
+      measure();
+      window.addEventListener("scroll", schedule, { passive: true });
     }
   }
+  motionPreference.addEventListener("change", configure);
+  if (window.ResizeObserver) new ResizeObserver(measure).observe(hero);
+  window.addEventListener("resize", measure);
+  configure();
+}
 
-  window.RDMotion = {
-    init(opts = {}) {
-      if (typeof opts.railBottom === "function") railBottom = opts.railBottom;
-      try { S1.init(); } catch { S1.disable(); }
-      try { C1.init(); } catch { /* still print */ }
-      reduceMQ.addEventListener?.("change", onPreferenceChange);
-    },
-    canOpen,
-    openOpening,
-    settleOpening,
-    noteJump() { lastJump = performance.now(); },
-    get openingActive() { return Boolean(opening); },
-  };
-})();
+function initScrollMotion() {
+  if (motionPreference.matches || !window.IntersectionObserver || !Element.prototype.animate) return;
+  const pending = new Set(document.querySelectorAll([
+    ".person__photo", ".person__bio", ".spread__amp", ".chapter-title", ".story__place", ".year",
+    ".details__when", ".event", ".reply__intro", ".reply__wishes-col", ".gifts__grid",
+    ".film__frame", ".print__frame", ".closing__title", ".closing__guest", ".closing__text", ".closing__signature",
+  ].join(",")));
+  let observer;
+  function show(el) {
+    observer.unobserve(el);
+    pending.delete(el);
+    el.classList.remove("awaiting");
+    if (motionPreference.matches || el.contains(document.activeElement)) return;
+    if (el.matches(".person__photo, .story__place, .film__frame, .print__frame")) {
+      animateIn(el, [
+        { clipPath: "inset(16% 5%)", opacity: 0 },
+        { clipPath: "inset(0% 0%)", opacity: 1 },
+      ], 1900);
+    } else {
+      const title = el.matches(".chapter-title, .closing__title");
+      animateIn(el, [
+        { transform: title ? "translateY(55%)" : "translateY(2.75rem)", opacity: 0 },
+        { transform: "none", opacity: 1 },
+      ], title ? 1750 : 1550);
+    }
+  }
+  function observe() {
+    observer?.disconnect();
+    if (!pending.size) return;
+    // A percentage rootMargin is relative to width, even on the bottom edge.
+    const inset = Math.round(window.innerHeight * .18);
+    observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting && pending.has(entry.target)) show(entry.target);
+      }
+    }, { rootMargin: `0px 0px -${inset}px 0px` });
+    pending.forEach(el => observer.observe(el));
+  }
+  observe();
+  pending.forEach(el => el.classList.add("awaiting"));
+  window.addEventListener("resize", observe);
+  motionPreference.addEventListener("change", () => {
+    if (motionPreference.matches) pending.forEach(show);
+  });
+}
+
+export async function revealHero(cover, period) {
+  initMarquee(period);
+  initPrologue();
+  const lift = 1350;
+  const curtain = animateIn(cover, [
+    { clipPath: "inset(0 0 0% 0)" }, { clipPath: "inset(0 0 100% 0)" },
+  ], lift, 0, sweep);
+  animateIn(cover.querySelector(".letter"), [
+    { opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-4vh)" },
+  ], lift);
+  animateIn(document.querySelector(".hero__scene"), [
+    { transform: "scale(1.13) translateY(3%)" }, { transform: "none" },
+  ], 3300, 450);
+  for (const [selector, delay] of [[".hero__meta", 0], [".marquee", 140], [".hero__invitation", 320], [".hero__bottom", 490]]) {
+    animateIn(document.querySelector(selector), [
+      { opacity: 0, transform: selector === ".marquee" ? "translateY(42%)" : "translateY(2rem)" },
+      { opacity: 1, transform: "none" },
+    ], 1650, lift + delay);
+  }
+  await curtain?.finished.catch(() => {});
+  initScrollMotion();
+}

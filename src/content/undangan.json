@@ -1,0 +1,161 @@
+{
+  "mempelai": {
+    "pria": {
+      "panggilan": "Rendy",
+      "nama": "Rendy Kharisma Aksmala",
+      "keluarga": "Putra Bapak Akhmad Subkhan dan Ibu Anik Nurdiah",
+      "kutipan": "Sejak kenal Dinar, aku selalu menantikan hal sesederhana belanja bulanan bersama.",
+      "instagram": "raksmala",
+      "foto": "assets/img/edit/c-rendy-560.webp",
+      "alt": "Rendy memotret gunung bersalju."
+    },
+    "wanita": {
+      "panggilan": "Dinar",
+      "nama": "Dinar Nur Izzah",
+      "keluarga": "Putri Bapak Muhammad dan Ibu Sri Harwati",
+      "kutipan": "Rendy selalu menyisakan suapan terakhir untukku, bahkan kalau itu makanan kesukaannya.",
+      "instagram": "dinar.izzh",
+      "foto": "assets/img/edit/b-dinar-700.webp",
+      "alt": "Dinar tersenyum di tepi danau."
+    }
+  },
+  "tamu": {
+    "namaContoh": "Ana Putri",
+    "sapaan": "Kepada Yth.",
+    "namaUmum": "Bapak/Ibu/Saudara/i",
+    "jumlahDefault": 2,
+    "jumlahMaksimal": 10
+  },
+  "pembuka": {
+    "durasiMs": 4600,
+    "fotoIntro": [
+      "assets/img/edit/d-place-m-440.webp",
+      "assets/img/edit/f01-400.webp",
+      "assets/img/edit/b-dinar-400.webp",
+      "assets/img/edit/c-rendy-400.webp",
+      "assets/img/edit/f03-400.webp",
+      "assets/img/edit/g-216.webp",
+      "assets/img/edit/f02-320.webp",
+      "assets/img/edit/f04-400.webp",
+      "assets/img/edit/f05-m-440.webp"
+    ],
+    "judul": "Undangan Pernikahan",
+    "sampul": "assets/img/gallery-49756523.jpg",
+    "sampulPotret": "assets/img/cover-00146.jpg",
+    "fotoUtama": "assets/img/edit/a-mid-1560.webp",
+    "fotoUtamaPotret": "assets/img/edit/a-tall-900.webp",
+    "alt": "Sepasang kekasih di tengah hamparan ilalang.",
+    "durasiTeksDetik": 19,
+    "basmalah": "بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ",
+    "pengantar": "Dengan memohon rahmat dan rida Allah SWT, kami mengundang Bapak, Ibu, dan Saudara untuk menghadiri pernikahan kami."
+  },
+  "ayat": {
+    "arti": "Salah satu tanda kebesaran Allah ialah Dia menciptakan pasangan bagimu dari jenismu sendiri agar kamu menemukan ketenteraman bersamanya. Dia menumbuhkan cinta dan kasih sayang di antara kalian. Sungguh, dalam hal itu terdapat tanda-tanda kebesaran-Nya bagi orang-orang yang berpikir.",
+    "sumber": "QS. Ar-Rum ayat 21",
+    "potret": [
+      { "foto": "assets/img/bride-00197.jpg" },
+      { "foto": "assets/img/groom-00206.jpg" },
+      { "foto": "assets/img/story-00195.jpg" }
+    ]
+  },
+  "cerita": {
+    "judul": "Cerita Kami",
+    "foto": "assets/img/edit/d-place-2048.webp",
+    "fotoPotret": "assets/img/edit/d-place-m-720.webp",
+    "alt": "Puncak Gunung Fuji dari balik atap kayu.",
+    "bagian": [
+      {
+        "tahun": "2023",
+        "judul": "Dua cangkir kopi",
+        "isi": "Seorang teman mengenalkan kami di kedai kopi kecil di Jakarta. Kopi masing-masing sudah lama habis, tapi kami baru sadar hari sudah malam waktu kursi-kursi mulai ditumpuk."
+      },
+      {
+        "tahun": "2024",
+        "judul": "Setiap Minggu pagi",
+        "isi": "Kami menemukan warung bubur ayam yang sama-sama kami suka. Menjelang akhir tahun, begitu kami duduk, penjualnya sudah tahu pesanan kami berdua."
+      },
+      {
+        "tahun": "2025",
+        "judul": "Pagi itu di Tokyo",
+        "isi": "Saat sarapan, Rendy mengulurkan sebuah cincin dari seberang meja. Belum selesai Rendy bertanya, Dinar sudah menjawab iya."
+      }
+    ]
+  },
+  "zonaWaktu": "Asia/Jakarta",
+  "lokasi": {
+    "jakarta": {
+      "alamat": "Jl. Taman Palem Lestari Barat No. 1, Blok B13, Cengkareng Barat, Jakarta 11730",
+      "peta": "https://maps.app.goo.gl/78MwTKCz1Qn13PFD8"
+    }
+  },
+  "acara": [
+    {
+      "id": "akad",
+      "nama": "Akad Nikah",
+      "mulai": "2027-08-21T08:00:00+07:00",
+      "selesai": "2027-08-21T09:30:00+07:00",
+      "tempat": "Garden Pavilion",
+      "lokasi": "jakarta"
+    },
+    {
+      "id": "resepsi",
+      "nama": "Resepsi",
+      "mulai": "2027-08-21T11:00:00+07:00",
+      "selesai": "2027-08-21T13:00:00+07:00",
+      "tempat": "Jasmine Ballroom",
+      "lokasi": "jakarta"
+    }
+  ],
+  "rsvp": {
+    "batas": "2027-08-07",
+    "ucapanPerHalaman": 4,
+    "ucapan": [
+      { "name": "Nadia & Fajar", "message": "Selamat, Rendy dan Dinar! Semoga rumah kalian selalu penuh tawa. Sampai jumpa di bulan Agustus!" },
+      { "name": "Maya", "message": "Aku masih ingat waktu Dinar pertama kali cerita tentang Rendy. Sekarang sudah mau akad saja. Ikut bahagia!" },
+      { "name": "Arif", "message": "Semoga semuanya lancar sampai hari H. Bahagia selalu, kalian berdua!" },
+      { "name": "Tania & Rizky", "message": "Semoga sampai tua nanti kalian masih sarapan bubur bareng setiap Minggu." },
+      { "name": "Putri", "message": "Peluk jauh dari Bandung. Semoga kalian selalu punya waktu untuk saling mendengarkan." },
+      { "name": "Aditya", "message": "Senang sekali dengar kabar ini. Sampai ketemu di resepsi, ya!" },
+      { "name": "Rani", "message": "Dinar, akhirnya hari yang ditunggu datang juga! Doa terbaik untuk kalian berdua." },
+      { "name": "Kevin & Clara", "message": "Salam hangat dari Melbourne. Semoga Allah memberkahi pernikahan kalian." }
+    ]
+  },
+  "hadiah": {
+    "pengantar": "Kehadiran dan doa Anda sangat berarti bagi kami. Jika ingin mengirimkan hadiah, Anda dapat melihat rekening kami di sini.",
+    "terverifikasi": false,
+    "rekening": [
+      { "id": "rendy-mandiri", "pemilik": "pria", "bank": "Bank Mandiri", "nomor": "•••• •••• 21" },
+      { "id": "dinar-bca", "pemilik": "wanita", "bank": "Bank BCA", "nomor": "•••• •••• 08" },
+      { "id": "bersama-bca", "pemilik": "bersama", "bank": "Bank BCA", "nomor": "•••• •••• 27" }
+    ]
+  },
+  "musik": "assets/media/daylight.mp3",
+  "film": {
+    "video": "assets/media/japan-vibe.mp4",
+    "poster": "assets/img/edit/e-poster-1280.jpg",
+    "durasi": "0:31"
+  },
+  "galeri": [
+    { "src": "assets/img/gallery-00203.jpg", "alt": "Melambaikan tangan dari pulau kecil di tengah danau." },
+    { "src": "assets/img/gallery-00155.jpg", "alt": "Menikmati hangatnya matahari di dekat jendela." },
+    { "src": "assets/img/gallery-00208.jpg", "alt": "Bertatapan di bawah sinar matahari sore." },
+    { "src": "assets/img/gallery-00207.jpg", "alt": "Dua siluet di balik jendela saat senja." },
+    { "src": "assets/img/gallery-00198.jpg", "alt": "Menikmati jajanan di pinggir jalan.", "urutan": 3, "pratinjau": "assets/img/edit/f03-800.webp" },
+    { "src": "assets/img/gallery-00192.jpg", "alt": "Berpelukan di depan minimarket." },
+    { "src": "assets/img/gallery-00169.jpg", "alt": "Berdua di ambang pintu rumah kayu.", "urutan": 1, "pratinjau": "assets/img/edit/f01-800.webp" },
+    { "src": "assets/img/gallery-00168.jpg", "alt": "Makan berdua sambil melihat ke arah yang berbeda." },
+    { "src": "assets/img/gallery-00179.jpg", "alt": "Tertawa bersama sambil bersandar di dinding.", "urutan": 2, "pratinjau": "assets/img/edit/f02-640.webp" },
+    { "src": "assets/img/story-00195.jpg", "alt": "Kolase hitam putih dengan latar pegunungan." },
+    { "src": "assets/img/gallery-4975645b.jpg", "alt": "Puncak gunung bersalju di samping atap kayu." },
+    { "src": "assets/img/gallery-4975645a.jpg", "alt": "Mengintip dari balik ilalang." },
+    { "src": "assets/img/story-00145.jpg", "alt": "Senyum di tepi danau." },
+    { "src": "assets/img/gallery-49756523.jpg", "alt": "Memandang gunung dari tepi danau.", "urutan": 5, "pratinjau": "assets/img/edit/f05-1197.webp" },
+    { "src": "assets/img/gallery-00182.jpg", "alt": "Tersenyum di tengah ilalang dengan latar gunung dan danau." },
+    { "src": "assets/img/gallery-00153.jpg", "alt": "Saling melempar senyum di balik mantel musim dingin.", "urutan": 4, "pratinjau": "assets/img/edit/f04-1072.webp" }
+  ],
+  "penutup": {
+    "foto": "assets/img/edit/g-432.webp",
+    "alt": "Tertawa bersama di antara ilalang.",
+    "pesan": "Terima kasih atas setiap doa yang mengiringi langkah kami. Kami menantikan hari ketika bisa merayakannya bersama Anda."
+  }
+}

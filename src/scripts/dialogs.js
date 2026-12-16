@@ -1,4 +1,4 @@
-/* Dialogs · one owner for menu, gift details and the photo viewer.
+/* Dialogs · one owner for gift details and the photo viewer.
    Native <dialog>.showModal() gives focus containment and background
    isolation; this module adds exclusivity, scroll lock, focus return and the
    I2 entrance (decorative, never required for function). */

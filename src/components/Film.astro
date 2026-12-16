@@ -1,44 +1,24 @@
----
-/** 08 · Film */
-import type { Invitation } from '@/lib/data';
-import ReviewNote from './ReviewNote.astro';
-
-interface Props {
-  invitation: Invitation;
-}
-const { film } = Astro.props.invitation;
----
-
-<section class="night film video-play" id="film" aria-labelledby="film-heading">
-  <div class="wrap grid">
-    <div class="film__inner">
-      <h2 class="visually-hidden" id="film-heading">
-        Our film
-      </h2>
-      <div class="film__frame">
-        <video
-          id="film-video"
-          controls
-          playsinline
-          preload="none"
-          width="1920"
-          height="1080"
-          poster={film.poster}
-          aria-label={film.label}
-        >
-          <source src={film.src} type="video/mp4" />
-          <a href={film.src}>Download the film</a>
-        </video>
-      </div>
-      <div class="film__meta">
-        <p class="film__play">
-          <button type="button" class="text-link text-link--night" id="btn-play-video" hidden>
-            Watch our film
-          </button>
-          <span class="film__duration">{film.duration}</span>
-        </p>
-        <ReviewNote class="film__access" text={film.note} />
-      </div>
+<section class="film" id="film" aria-labelledby="film-heading">
+  <div class="wrap">
+    <h2 class="visually-hidden" id="film-heading">
+      Film Kami
+    </h2>
+    <div class="film__frame">
+      <video
+        id="film-video"
+        controls
+        playsinline
+        preload="none"
+        width="1920"
+        height="1080"
+        aria-label="Film pranikah kami"
+      ></video>
+    </div>
+    <div class="film__meta">
+      <button type="button" class="text-link" id="btn-play-video" hidden>
+        Putar film kami
+      </button>
+      <span class="film__duration" data-text="film.durasi"></span>
     </div>
   </div>
 </section>

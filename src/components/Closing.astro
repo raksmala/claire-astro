@@ -1,54 +1,21 @@
----
-/** 10 · The signature */
-import type { Invitation } from '@/lib/data';
-import ReviewNote from './ReviewNote.astro';
-
-interface Props {
-  invitation: Invitation;
-}
-const { invitation: inv } = Astro.props;
-const { first, second } = inv.names;
----
-
-<section class="paper closing thanks" id="thanks" aria-labelledby="thanks-heading">
+<footer class="closing" id="thanks" aria-labelledby="thanks-heading">
   <div class="wrap closing__inner">
-    <figure class="closing__print" id="print-g">
-      <picture>
-        <source
-          type="image/webp"
-          srcset="/assets/img/edit/g-216.webp 216w, /assets/img/edit/g-432.webp 432w"
-          sizes="(min-width: 1024px) 216px, (min-width: 700px) 180px, 144px"
-        />
-        <img
-          src="/assets/img/edit/g-216.jpg"
-          srcset="/assets/img/edit/g-216.jpg 216w, /assets/img/edit/g-432.jpg 432w"
-          sizes="(min-width: 1024px) 216px, (min-width: 700px) 180px, 144px"
-          width="1067"
-          height="711"
-          loading="lazy"
-          decoding="async"
-          alt={inv.closing.printAlt}
-        />
-      </picture>
-    </figure>
-    <h2 class="chapter-title closing__title" id="thanks-heading">
-      Thank you
-      <span class="closing__guest" hidden>
-        , <span class="bp-dynamic-guest-name" data-guest-only></span>
-      </span>
+    <h2 class="closing__title" id="thanks-heading">
+      Terima{' '}
+      <img
+        class="closing__print"
+        data-photo="penutup"
+        width="432"
+        height="288"
+        loading="lazy"
+        alt=""
+      />{' '}
+      <em>Kasih</em>
     </h2>
-    <p class="closing__text">{inv.closing.text}</p>
-    <ReviewNote text={inv.closing.note} />
-    <p class="closing__signature" aria-label={`${first} and ${second}`}>
-      {first} <span class="amp">&amp;</span> {second}
+    <p class="closing__guest" hidden>
+      <span class="bp-dynamic-guest-name" data-guest-only></span>
     </p>
-    <p class="closing__links">
-      <a class="text-link" href="#weddingevent">
-        Details
-      </a>
-      <a class="text-link" href="#rsvp">
-        RSVP
-      </a>
-    </p>
+    <p class="closing__text" data-text="penutup.pesan"></p>
+    <p class="closing__signature label" data-couple></p>
   </div>
-</section>
+</footer>

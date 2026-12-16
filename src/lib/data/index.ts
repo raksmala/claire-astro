@@ -1,8 +1,8 @@
 /**
- * Data adapter. Content always comes from src/content/invitation.json, validated at build
+ * Data adapter. Content always comes from src/content/undangan.json, validated at build
  * time. Replies and wishes go wherever PUBLIC_DATA_SOURCE says (see ./config).
  */
-import raw from '@/content/invitation.json';
+import raw from '@/content/undangan.json';
 import { readDelivery, type Delivery } from './config';
 import { parseInvitation } from './validate';
 import type { Invitation } from './schema';

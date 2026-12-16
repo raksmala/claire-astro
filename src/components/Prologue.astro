@@ -1,0 +1,105 @@
+---
+/** Pembuka setelah sampul: foto utama, teks berjalan, ayat, dan tombol musik. */
+---
+
+<div class="prologue">
+  <section class="hero" id="home" aria-labelledby="couple-title">
+    <picture class="hero__scene">
+      <source media="(orientation: portrait)" />
+      <img width="1560" height="1040" alt="" fetchpriority="high" />
+    </picture>
+    <div class="wrap hero__meta">
+      <p data-text="pembuka.judul"></p>
+      <p data-wedding-date></p>
+    </div>
+    <h1 class="visually-hidden" tabindex="-1" id="couple-title" data-couple></h1>
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee__track">
+        <div class="marquee__group">
+          <span class="marquee__unit">
+            <span data-couple></span>
+            <span class="marquee__flower">✽</span>
+          </span>
+        </div>
+      </div>
+    </div>
+    <div class="wrap hero__invitation">
+      <p class="hero__basmalah" lang="ar" dir="rtl" data-text="pembuka.basmalah"></p>
+      <p data-text="pembuka.pengantar"></p>
+    </div>
+    <div class="wrap hero__bottom">
+      <a href="#janji" class="hero__scroll">
+        Gulir ke bawah<span aria-hidden="true"></span>
+      </a>
+      <button
+        type="button"
+        class="icon-button"
+        id="pause-motion"
+        aria-label="Jeda teks berjalan"
+        hidden
+      >
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 18 18"
+          stroke="currentColor"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path class="pause-symbol" stroke-width="1.7" d="M6 3v12m6-12v12" />
+          <path class="play-symbol" d="M5 3l9 6-9 6z" fill="currentColor" />
+        </svg>
+      </button>
+    </div>
+  </section>
+  <section class="vow" id="janji" aria-labelledby="verse-source">
+    <figure class="vow__text">
+      <blockquote data-text="ayat.arti"></blockquote>
+      <figcaption id="verse-source" data-text="ayat.sumber"></figcaption>
+    </figure>
+    <div class="vow__photos" aria-hidden="true">
+      <img
+        width="200"
+        height="250"
+        alt=""
+        decoding="async"
+        loading="lazy"
+        data-photo="ayat.potret.0"
+      />
+      <img
+        width="200"
+        height="250"
+        alt=""
+        decoding="async"
+        loading="lazy"
+        data-photo="ayat.potret.1"
+      />
+      <img
+        width="150"
+        height="200"
+        alt=""
+        decoding="async"
+        loading="lazy"
+        data-photo="ayat.potret.2"
+      />
+    </div>
+  </section>
+</div>
+<button type="button" class="icon-button sound" id="audio-toggle" aria-pressed="false" hidden>
+  <svg
+    aria-hidden="true"
+    width="22"
+    height="22"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.5"
+    stroke-linecap="round"
+  >
+    <path d="M4 10v4m4-8v12m4-15v18m4-14v10m4-7v4" />
+    <path class="sound__mute" d="M3 3l18 18" />
+  </svg>
+  <span class="visually-hidden" data-sound-label>
+    Putar musik
+  </span>
+</button>

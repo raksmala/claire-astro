@@ -1,5 +1,7 @@
 # Claire Static Clone — Asset Notes
 
+**Revisi undangan Rendy dan Dinar** · Daftar aset aktif ada di `undangan.json`. Sampul menggunakan `gallery-49756523.jpg` pada layar lebar dan `cover-00146.jpg` pada layar tegak. Bagian pertama setelah sampul memakai `a-mid-1560.webp` dan `a-tall-900.webp`. Nomor urut serta berkas foto unggulan diatur melalui `galeri`. Catatan potongan foto di bawah mendokumentasikan aset versi sebelumnya. Semua foto, musik, dan video saat ini masih untuk contoh lokal.
+
 Source site: original live invitation build.  
 Vendor: original invitation studio.  
 Couple photos and demo content © original client / original creator.  
@@ -68,7 +70,7 @@ The full viewer still uses the 16 originals in their original order (`#album-lis
 
 **Crop check for A.** Both faces sit inside every closed print with roughly 6% clearance. On M the woman's chin is about 5.5% from the lower print edge because the subjects sit low in the frame; a commissioned image should give more room. Hand contact is not inside the smallest aperture in this placeholder.
 
-**Media.** `japan-vibe.mp4` (film placeholder, 30.8s, music only as far as checked) and `daylight.mp3` (music placeholder; the notes above name `infinity.mp3`) are unlicensed for this couple. Music loads only when a guest presses Music (`preload="none"`).
+**Media.** `japan-vibe.mp4` (film placeholder, 30.8s, music only as far as checked) and `daylight.mp3` (music placeholder) are unlicensed for this couple. Music starts loading and playing when a guest presses **Buka Undangan** (`preload="none"`).
 
 **Fonts.** Requested: Playfair Display roman and italic (variable 400–900) and Inter (variable 100–900). Bodoni Moda and Lausanne are no longer requested but are kept. Licence for web use still needs confirming for each retained file.
 

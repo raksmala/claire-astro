@@ -30,5 +30,5 @@ from the browser with the public anon key; there is no server code.
 
 - There is no spam protection beyond the database checks. If spam appears, add Cloudflare
   Turnstile with a small Worker endpoint in front of the insert.
-- The event ids stored in `events` come from `src/content/invitation.json`; renaming an event
+- The event ids stored in `events` come from `acara[].id` in `src/content/undangan.json`; renaming an event
   there does not rename it in old replies.

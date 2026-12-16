@@ -1,32 +1,15 @@
----
-/** 07 · Optional gifts (the row; the details live in GiftDialog). */
-import type { Invitation } from '@/lib/data';
-import ReviewNote from './ReviewNote.astro';
-
-interface Props {
-  invitation: Invitation;
-}
-const { gift } = Astro.props.invitation;
----
-
-<section class="paper gifts" id="weddinggift" aria-labelledby="gift-heading">
+<section class="gifts bone" id="weddinggift" aria-labelledby="gift-heading">
   <div class="wrap grid gifts__grid">
     <div class="gifts__copy">
-      <h2 class="note-title" id="gift-heading">
-        Gifts
+      <h2 class="name-title" id="gift-heading">
+        Hadiah Pernikahan
       </h2>
-      <p>{gift.intro}</p>
-      <ReviewNote text={gift.note} />
+      <p data-text="hadiah.pengantar"></p>
     </div>
     <div class="gifts__action">
-      <a
-        class="text-link text-link--strong"
-        id="btn-open-gift"
-        href="#popup-bank"
-        aria-haspopup="dialog"
-      >
-        View gift details
-      </a>
+      <button type="button" class="text-link" id="btn-open-gift" aria-haspopup="dialog">
+        Lihat rekening
+      </button>
     </div>
   </div>
 </section>

@@ -1,88 +1,55 @@
----
-/** 03 · The reading and two voices. Order follows invitation.json (bride, then groom). */
-import type { Invitation } from '@/lib/data';
-import ReviewNote from './ReviewNote.astro';
-
-interface Props {
-  invitation: Invitation;
-}
-const { invitation: inv } = Astro.props;
-
-// Art-directed portrait crops (see ASSETS.md). Keyed by role.
-const photos = {
-  bride: { cls: 'b', id: 'profile', file: 'b-dinar', widths: [400, 700], w: 700, h: 875 },
-  groom: { cls: 'c', id: 'groom', file: 'c-rendy', widths: [400, 560], w: 560, h: 700 },
-} as const;
-const sizes = '(min-width: 1024px) 400px, (min-width: 700px) 45vw, min(400px, 100vw - 40px)';
-const set = (file: string, widths: readonly number[], ext: string) =>
-  widths.map((w) => `/assets/img/edit/${file}-${w}.${ext} ${w}w`).join(', ');
-const [a, b] = inv.couple;
----
-
-<section class="night couple" id="couple" aria-labelledby="couple-heading">
-  <h2 class="visually-hidden" id="couple-heading">
-    {a.first} and {b.first}
-  </h2>
-  <div class="wrap spread" id="spread">
-    <div class="reading">
-      <blockquote class="reading__text">
-        <p>{inv.reading.text}</p>
-      </blockquote>
-      <p class="reading__cite">{inv.reading.cite}</p>
-      <ReviewNote text={inv.reading.note} />
-      <div class="divider" aria-hidden="true">
-        <span class="divider__rule"></span>
-        <span class="amp">&amp;</span>
-        <span class="divider__rule"></span>
-      </div>
+<section class="couple" id="couple" aria-labelledby="couple-heading">
+  <div class="wrap">
+    <h2 class="visually-hidden" id="couple-heading">
+      Kedua Mempelai
+    </h2>
+    <div class="spread">
+      <article class="person" id="profile" aria-labelledby="name-bride">
+        <figure class="person__photo">
+          <img
+            width="700"
+            height="875"
+            loading="lazy"
+            decoding="async"
+            alt=""
+            data-photo="mempelai.wanita"
+          />
+        </figure>
+        <div class="person__bio">
+          <p class="label">Mempelai wanita</p>
+          <h3 class="person__name" id="name-bride" data-text="mempelai.wanita.nama"></h3>
+          <p class="person__family" data-text="mempelai.wanita.keluarga"></p>
+          <p class="person__voice" data-text="mempelai.wanita.kutipan"></p>
+          <a
+            class="text-link person__ig"
+            data-instagram="wanita"
+            target="_blank"
+            rel="noopener"
+          ></a>
+        </div>
+      </article>
+      <span class="spread__amp" aria-hidden="true">
+        &amp;
+      </span>
+      <article class="person" id="groom" aria-labelledby="name-groom">
+        <figure class="person__photo">
+          <img
+            width="560"
+            height="700"
+            loading="lazy"
+            decoding="async"
+            alt=""
+            data-photo="mempelai.pria"
+          />
+        </figure>
+        <div class="person__bio">
+          <p class="label">Mempelai pria</p>
+          <h3 class="person__name" id="name-groom" data-text="mempelai.pria.nama"></h3>
+          <p class="person__family" data-text="mempelai.pria.keluarga"></p>
+          <p class="person__voice" data-text="mempelai.pria.kutipan"></p>
+          <a class="text-link person__ig" data-instagram="pria" target="_blank" rel="noopener"></a>
+        </div>
+      </article>
     </div>
-
-    {inv.couple.map((p) => {
-      const ph = photos[p.role];
-      const nameId = `name-${p.first.toLowerCase()}`;
-      return (
-        <article class={`person person--${ph.cls}`} id={ph.id} aria-labelledby={nameId}>
-          <figure class="person__photo" data-s1={ph.cls}>
-            <picture>
-              <source type="image/webp" srcset={set(ph.file, ph.widths, 'webp')} sizes={sizes} />
-              <img
-                src={`/assets/img/edit/${ph.file}-400.jpg`}
-                srcset={set(ph.file, ph.widths, 'jpg')}
-                sizes={sizes}
-                width={ph.w}
-                height={ph.h}
-                loading="lazy"
-                decoding="async"
-                alt={p.photoAlt}
-              />
-            </picture>
-          </figure>
-          <div class="person__bio">
-            <p class="label">{p.label}</p>
-            <h3 class="person__name" id={nameId}>
-              <span class="first">{p.first}</span> {p.rest}
-            </h3>
-            <ReviewNote text={p.note} />
-            {p.instagram && (
-              <a
-                class="text-link person__ig"
-                href={`https://www.instagram.com/${p.instagram}`}
-                target="_blank"
-                rel="noopener"
-              >
-                Instagram <span class="visually-hidden">of {p.first},</span> @{p.instagram}
-              </a>
-            )}
-          </div>
-        </article>
-      );
-    })}
-  </div>
-
-  <div class="wrap passage">
-    <blockquote class="passage__text">
-      <p>{inv.passage.text}</p>
-    </blockquote>
-    <p class="passage__cite">{inv.passage.cite}</p>
   </div>
 </section>

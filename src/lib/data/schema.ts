@@ -1,148 +1,159 @@
 /**
- * Single source of truth for invitation content (src/content/invitation.json) and for a
- * reply as it is stored. The build fails if the content file does not match.
- *
- * Unconfirmed facts stay unconfirmed: an event with `confirmed: false` has no start or end,
- * and the countdown and calendar files stay off until one date is confirmed.
+ * Shape of the invitation content (src/content/undangan.json) and of a reply as it is
+ * stored. The build fails if undangan.json does not match, so a typo never reaches guests.
  */
 import { z } from 'zod';
 
 /** ISO 8601 with an explicit offset, e.g. 2027-08-21T08:00:00+07:00 */
 const isoDateTime = z.iso.datetime({ offset: true });
 const text = z.string().trim().min(1);
-/** A review note shown only in the preview edition. */
-const note = z.string().trim().min(1).optional();
 const slug = z.string().regex(/^[a-z0-9-]+$/);
+/** A file under public/, written the way the page uses it: "assets/img/…" */
+const asset = z.string().regex(/^assets\/[\w./-]+$/, 'a path under public/, e.g. assets/img/x.jpg');
+
+const PhotoSchema = z.object({
+  foto: asset,
+  fotoPotret: asset.optional(),
+  alt: z.string().optional(),
+});
 
 export const PersonSchema = z.object({
-  role: z.enum(['bride', 'groom']),
-  first: text,
-  rest: text,
-  label: text,
+  panggilan: text,
+  nama: text,
+  keluarga: z.string(),
+  kutipan: z.string(),
   instagram: z
     .string()
-    .regex(/^[A-Za-z0-9._]{1,30}$/)
+    .regex(/^@?[A-Za-z0-9._]{1,30}$/)
     .optional(),
-  photoAlt: text,
-  note,
+  foto: asset,
+  alt: z.string(),
 });
 
 export const EventSchema = z
   .object({
     id: slug,
-    name: text,
-    confirmed: z.boolean(),
-    start: isoDateTime.nullable(),
-    end: isoDateTime.nullable(),
-    address: text,
-    mapsUrl: z.url(),
-    note,
+    nama: text,
+    mulai: isoDateTime,
+    selesai: isoDateTime,
+    tempat: z.string(),
+    lokasi: text,
   })
-  .superRefine((e, ctx) => {
-    if (e.confirmed && (!e.start || !e.end)) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['start'],
-        message: 'a confirmed event needs start and end',
-      });
-    }
-    if (!e.confirmed && (e.start || e.end)) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['confirmed'],
-        message: 'an unconfirmed event must leave start and end empty',
-      });
-    }
-    if (e.start && e.end && Date.parse(e.end) <= Date.parse(e.start)) {
-      ctx.addIssue({ code: 'custom', path: ['end'], message: 'end must be after start' });
-    }
+  .refine((e) => Date.parse(e.selesai) > Date.parse(e.mulai), {
+    message: 'selesai harus setelah mulai',
+    path: ['selesai'],
   });
 
 export const GiftAccountSchema = z.object({
   id: slug,
-  holder: text,
+  pemilik: z.string().min(1),
   bank: text,
-  /** null until the couple has verified the number */
-  number: z
-    .string()
-    .regex(/^[0-9 -]{6,30}$/, 'digits, spaces or dashes only')
-    .nullable(),
+  /** Digits only once verified; until then a masked hint such as "•••• •••• 21". */
+  nomor: z.string(),
 });
 
-export const AlbumPhotoSchema = z.object({
-  src: z.string().startsWith('/assets/'),
-  alt: text,
-});
+export const WishSampleSchema = z.object({ name: text, message: text });
 
 export const InvitationSchema = z
   .object({
-    /** "preview" shows the preview strip and review notes; "guest" hides them. */
-    edition: z.enum(['preview', 'guest']),
-    lang: z.literal('en'),
-    timezone: z.literal('Asia/Jakarta'),
-    meta: z.object({
-      title: text,
-      description: text,
-      themeColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
-      noindex: z.boolean(),
+    mempelai: z.object({ pria: PersonSchema, wanita: PersonSchema }),
+    tamu: z.object({
+      namaContoh: z.string(),
+      sapaan: text,
+      namaUmum: text,
+      jumlahDefault: z.number().int().min(1),
+      jumlahMaksimal: z.number().int().min(1).max(100),
     }),
-    names: z.object({ first: text, second: text }),
-    dateLabel: text,
-    dateBlock: z.object({ weekday: text, dayMonth: text, year: text, note }),
-    music: z.object({ src: z.string().startsWith('/assets/') }),
-    reading: z.object({ text: text, cite: text, note }),
-    passage: z.object({ text: text, cite: text }),
-    couple: z.tuple([PersonSchema, PersonSchema]),
-    story: z.object({
-      title: text,
-      placeAlt: text,
-      note,
-      years: z.array(z.object({ date: text, title: text, text: text })),
+    pembuka: z.object({
+      durasiMs: z.number().int().min(2000),
+      fotoIntro: z.array(asset).min(1),
+      judul: text,
+      sampul: asset,
+      sampulPotret: asset.optional(),
+      fotoUtama: asset,
+      fotoUtamaPotret: asset.optional(),
+      alt: z.string(),
+      durasiTeksDetik: z.number().positive(),
+      basmalah: z.string(),
+      pengantar: z.string(),
     }),
-    events: z.array(EventSchema).min(1),
-    dress: z.object({
-      text: text,
-      swatches: z.array(z.string().regex(/^#[0-9A-Fa-f]{6}$/)),
+    ayat: z
+      .object({
+        arti: z.string(),
+        sumber: z.string(),
+        potret: z.array(PhotoSchema),
+      })
+      .optional(),
+    cerita: z.object({
+      judul: text,
+      foto: asset,
+      fotoPotret: asset.optional(),
+      alt: z.string(),
+      bagian: z.array(z.object({ tahun: text, judul: text, isi: text })),
     }),
-    virtual: z.object({ time: text, text: text }),
-    rsvp: z.object({ wishesNote: note }),
-    gift: z.object({
-      intro: text,
-      note,
-      dialogNote: note,
-      /** false keeps every number withheld, whatever the accounts say */
-      approved: z.boolean(),
-      accounts: z.array(GiftAccountSchema).min(1),
+    zonaWaktu: z.literal('Asia/Jakarta'),
+    lokasi: z.record(z.string(), z.object({ alamat: text, peta: z.string() })),
+    acara: z.array(EventSchema).min(1),
+    rsvp: z.object({
+      batas: z.iso.date().optional(),
+      ucapanPerHalaman: z.number().int().min(1),
+      /** Shown in the guestbook only when replies are not sent to Supabase. */
+      ucapan: z.array(WishSampleSchema),
     }),
-    film: z.object({
-      src: z.string().startsWith('/assets/'),
-      poster: z.string().startsWith('/assets/'),
-      label: text,
-      duration: text,
-      note,
-    }),
-    gallery: z.object({
-      title: text,
-      note,
-      album: z.array(AlbumPhotoSchema).min(1),
-    }),
-    closing: z.object({
-      text: text,
-      note,
-      printAlt: text,
-    }),
+    hadiah: z
+      .object({
+        pengantar: z.string(),
+        /** false keeps every number masked, whatever `nomor` says */
+        terverifikasi: z.boolean(),
+        rekening: z.array(GiftAccountSchema),
+      })
+      .optional(),
+    musik: asset.optional(),
+    film: z.object({ video: asset, poster: asset.optional(), durasi: z.string() }).optional(),
+    galeri: z.array(
+      z.object({
+        src: asset,
+        alt: z.string(),
+        urutan: z.number().int().positive().optional(),
+        pratinjau: asset.optional(),
+      }),
+    ),
+    penutup: z.object({ foto: asset.optional(), alt: z.string(), pesan: z.string() }),
   })
   .superRefine((inv, ctx) => {
-    const ids = inv.events.map((e) => e.id);
+    const ids = inv.acara.map((e) => e.id);
     if (new Set(ids).size !== ids.length) {
-      ctx.addIssue({ code: 'custom', path: ['events'], message: 'event ids must be unique' });
+      ctx.addIssue({ code: 'custom', path: ['acara'], message: 'id acara harus unik' });
     }
-    if (inv.gift.approved && inv.gift.accounts.some((a) => a.number === null)) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['gift', 'approved'],
-        message: 'approved gift details need every account number',
-      });
+    inv.acara.forEach((e, i) => {
+      if (!inv.lokasi[e.lokasi]) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['acara', i, 'lokasi'],
+          message: `lokasi "${e.lokasi}" tidak ada di "lokasi"`,
+        });
+      }
+    });
+    const owners = new Set(['pria', 'wanita', 'bersama']);
+    inv.hadiah?.rekening.forEach((a, i) => {
+      if (!owners.has(a.pemilik)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['hadiah', 'rekening', i, 'pemilik'],
+          message: 'pemilik harus pria, wanita atau bersama',
+        });
+      }
+      if (inv.hadiah?.terverifikasi && !/^\d{6,30}$/.test(a.nomor)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['hadiah', 'rekening', i, 'nomor'],
+          message: 'rekening terverifikasi harus berisi angka saja',
+        });
+      }
+    });
+    const order = inv.galeri.flatMap((g) => (g.urutan ? [g.urutan] : []));
+    if (new Set(order).size !== order.length) {
+      ctx.addIssue({ code: 'custom', path: ['galeri'], message: 'urutan galeri harus unik' });
     }
   });
 
@@ -185,7 +196,6 @@ export const PublicWishSchema = z.object({
 
 export type Person = z.infer<typeof PersonSchema>;
 export type InvitationEvent = z.infer<typeof EventSchema>;
-export type GiftAccount = z.infer<typeof GiftAccountSchema>;
 export type Invitation = z.infer<typeof InvitationSchema>;
 export type ReplyInput = z.input<typeof ReplySchema>;
 export type Reply = z.output<typeof ReplySchema>;

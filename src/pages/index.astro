@@ -3,57 +3,60 @@ import Base from '@/layouts/Base.astro';
 import Album from '@/components/Album.astro';
 import Closing from '@/components/Closing.astro';
 import Couple from '@/components/Couple.astro';
+import Cover from '@/components/Cover.astro';
 import Details from '@/components/Details.astro';
 import Dialogs from '@/components/Dialogs.astro';
 import Film from '@/components/Film.astro';
 import Gifts from '@/components/Gifts.astro';
-import Opening from '@/components/Opening.astro';
-import PreviewStrip from '@/components/PreviewStrip.astro';
-import Rail from '@/components/Rail.astro';
+import Prologue from '@/components/Prologue.astro';
 import Rsvp from '@/components/Rsvp.astro';
 import Story from '@/components/Story.astro';
 import { getDelivery, getInvitation } from '@/lib/data';
 import { scriptJson } from '@/lib/json';
 
-const inv = getInvitation();
+// Validates src/content/undangan.json: the build stops here if it is wrong.
+const data = getInvitation();
 const delivery = getDelivery();
+const names = `${data.mempelai.pria.panggilan} & ${data.mempelai.wanita.panggilan}`;
 ---
 
 <Base
-  title={inv.meta.title}
-  description={inv.meta.description}
-  themeColor={inv.meta.themeColor}
-  noindex={inv.meta.noindex}
-  edition={inv.edition}
+  title={`${data.pembuka.judul} · ${names}`}
+  description={`${names} mengundang Anda ke pernikahan mereka.`}
+  htmlClass="locked"
 >
-  <a class="skip-link" href="#weddingevent">
-    Skip to wedding details
-  </a>
-  <PreviewStrip invitation={inv} delivery={delivery} />
-  <Rail />
-  <audio id="song" loop preload="none" src={inv.music.src}></audio>
+  <noscript>
+    <p class="load-error">Aktifkan JavaScript untuk membuka undangan ini.</p>
+  </noscript>
+  <div class="load-error" id="load-error" role="alert" hidden>
+    <p>Undangan belum bisa dimuat.</p>
+    <a class="text-link" href="">
+      Muat ulang
+    </a>
+  </div>
 
-  <main id="main">
-    <Opening invitation={inv} />
-    <Couple invitation={inv} />
-    <Story invitation={inv} />
-    <Details invitation={inv} />
-    <Rsvp invitation={inv} delivery={delivery} />
-    <Gifts invitation={inv} />
-    <Film invitation={inv} />
-    <Album invitation={inv} />
-    <Closing invitation={inv} />
+  <Cover />
+
+  <main id="main" hidden inert>
+    <a class="skip-link" href="#weddingevent">
+      Langsung ke jadwal acara
+    </a>
+    <audio id="song" loop preload="none"></audio>
+    <Prologue />
+    <Couple />
+    <Story />
+    <Details />
+    <Rsvp sends={delivery.mode !== 'static'} />
+    <Gifts />
+    <Film />
+    <Album />
+    <Closing />
   </main>
 
-  <Dialogs invitation={inv} />
+  <Dialogs />
+
   <script type="application/json" id="delivery-config" set:html={scriptJson(delivery)} />
   <script>
-    // Order matters: each file reads the globals the previous ones set on window.
-    import '@/scripts/guest.js';
-    import '@/scripts/dialogs.js';
-    import '@/scripts/motion.js';
     import '@/scripts/main.js';
-    import '@/scripts/rsvp.js';
-    import '@/scripts/gallery.js';
   </script>
 </Base>

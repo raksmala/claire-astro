@@ -1,42 +1,25 @@
 ---
-/** 06 · The reply and guestbook. Wording follows where replies actually go. */
-import type { Delivery, Invitation } from '@/lib/data';
-import ReviewNote from './ReviewNote.astro';
-
+/** Konfirmasi kehadiran dan buku tamu (scripts/rsvp.js). */
 interface Props {
-  invitation: Invitation;
-  delivery: Delivery;
+  /** true when replies are sent to Supabase */
+  sends: boolean;
 }
-const { invitation: inv, delivery } = Astro.props;
-const couple = `${inv.names.first} & ${inv.names.second}`;
-const sends = delivery.mode !== 'static';
-const showSamples = inv.edition === 'preview' && !sends;
+const { sends } = Astro.props;
 ---
 
-<section class="paper reply" id="rsvp" aria-labelledby="rsvp-heading">
+<section class="reply bone" id="rsvp" aria-labelledby="rsvp-heading">
   <div class="wrap grid reply__grid">
     <div class="reply__form-col">
       <h2 class="chapter-title" id="rsvp-heading">
-        RSVP
+        Konfirmasi Kehadiran
       </h2>
-      <p class="reply__intro" id="reply-destination">
-        {sends ? (
-          <Fragment>
-            <span class="no-js-only">Replies need JavaScript. </span>Your reply goes to {couple}.
-          </Fragment>
-        ) : (
-          <Fragment>
-            <span class="no-js-only">Replies need JavaScript in this preview. </span>This is a
-            private preview: your reply is saved only in this browser, and {couple} will not receive
-            it.
-          </Fragment>
-        )}
+      <p class="reply__intro">
+        Mohon konfirmasi kehadiran Anda paling lambat <time id="deadline"></time>.
       </p>
-
       <form class="form" id="rsvp-form" novalidate>
         <div class="field">
           <div class="field__head">
-            <label for="guest_name">Full name</label>
+            <label for="guest_name">Nama lengkap</label>
             <span class="field__count rsvpkit-name-count" aria-hidden="true">
               0/100
             </span>
@@ -51,50 +34,37 @@ const showSamples = inv.edition === 'preview' && !sends;
             aria-describedby="guest_name-hint guest_name-error"
           />
           <p class="field__hint" id="guest_name-hint" hidden>
-            From your personal invitation.
+            Nama sesuai undangan Anda.
           </p>
           <p class="field__error" id="guest_name-error" hidden></p>
         </div>
-
         <div class="field">
-          <label for="attendance_status">Will you attend?</label>
+          <label for="attendance_status">Apakah Anda akan hadir?</label>
           <select
             id="attendance_status"
             name="attendance_status"
             required
             aria-describedby="attendance_status-error"
           >
-            <option value="">Choose an answer</option>
-            <option value="attending">Yes, I will attend</option>
-            <option value="not_attending">Sorry, I can’t attend</option>
+            <option value="">Pilih jawaban</option>
+            <option value="attending">Ya, saya akan hadir</option>
+            <option value="not_attending">Maaf, saya berhalangan hadir</option>
           </select>
           <p class="field__error" id="attendance_status-error" hidden></p>
         </div>
-
         <fieldset class="field field--choices" id="rsvp-event-selection-wrapper" hidden>
-          <legend>Which events?</legend>
-          <div class="choices" id="event-choices">
-            {inv.events.map((e) => (
-              <label class="choice">
-                <input type="checkbox" name="events[]" value={e.id} /> <span>{e.name}</span>
-              </label>
-            ))}
-          </div>
+          <legend>Acara yang akan dihadiri</legend>
+          <div class="choices" id="event-choices"></div>
           <p class="field__error" id="events-error" hidden></p>
         </fieldset>
-
         <div class="field" id="rsvp-guest-count-wrapper" hidden>
-          <label for="guest_count">Number of guests, including you</label>
-          <select id="guest_count" name="guest_count">
-            <option value="1">1</option>
-            <option value="2">2</option>
-          </select>
+          <label for="guest_count">Jumlah tamu, termasuk Anda</label>
+          <select id="guest_count" name="guest_count"></select>
         </div>
-
         <div class="field">
           <div class="field__head">
             <label for="message">
-              Wishes <span class="field__optional">(optional)</span>
+              Ucapan dan doa <span class="field__optional">(opsional)</span>
             </label>
             <span class="field__count rsvpkit-msg-count" aria-hidden="true">
               0/500
@@ -108,40 +78,33 @@ const showSamples = inv.edition === 'preview' && !sends;
             aria-describedby="message-hint"
           ></textarea>
           <p class="field__hint" id="message-hint">
-            {sends
-              ? `Your reply stays private. A wish is shown in the Wishes list only if you tick the box below, after ${couple} have read it.`
-              : 'Your reply stays private. A wish is shown in the Wishes list only if you tick the box below.'}
+            Hanya nama dan ucapan Anda yang akan tampil jika Anda memilih untuk membagikannya.
           </p>
           <label class="choice choice--plain">
             <input type="checkbox" name="share_wish" id="share_wish" />{' '}
-            <span>Show my name and wish in the Wishes list</span>
+            <span>Tampilkan ucapan saya di buku tamu</span>
           </label>
         </div>
-
         <button type="submit" class="btn btn--primary btn--block-m" id="rsvp-submit">
-          {sends ? 'Send reply' : 'Save on this device'}
+          {sends ? 'Kirim jawaban' : 'Simpan di perangkat ini'}
         </button>
-        <div class="form__result" id="rsvp-form-message" role="status" aria-live="polite"></div>
+        <div class="form__result" id="rsvp-form-message" role="status"></div>
       </form>
     </div>
-
     <div class="reply__wishes-col">
       <h2 class="name-title" id="wishes-heading">
-        Wishes
+        Buku Tamu
       </h2>
-      {showSamples && <ReviewNote text={inv.rsvp.wishesNote} />}
       <div class="wishes" id="wishes-feed" tabindex="-1" aria-labelledby="wishes-heading">
-        <p class="wishes__state" id="wishes-state">
-          Loading wishes…
-        </p>
+        <p class="wishes__state" id="wishes-state"></p>
         <ol class="wishes__list" id="wishes-list"></ol>
-        <nav class="pager" id="wishes-pager" aria-label="Wishes pages" hidden>
+        <nav class="pager" id="wishes-pager" aria-label="Halaman buku tamu" hidden>
           <button type="button" class="text-link pager__prev" data-page="prev">
-            Previous
+            Sebelumnya
           </button>
           <span class="pager__status" id="wishes-page-status" aria-live="polite"></span>
           <button type="button" class="text-link pager__next" data-page="next">
-            Next
+            Berikutnya
           </button>
         </nav>
       </div>

@@ -1,10 +1,10 @@
 /* Guest link · reads `to` and `max` once and exposes window.ClaireGuest.
    URLSearchParams already decodes (`+` → space, %2B → "+", %25 → "%"), so the
    value is never decoded a second time. Text is inserted as text only. */
-(() => {
+export function initGuest(settings) {
   const NAME_MAX = 100;
-  const PREVIEW_COUNT_CEILING = 10;
-  const DEFAULT_COUNT = 2;
+  const COUNT_CEILING = Math.max(1, Math.min(100, Math.floor(settings.jumlahMaksimal) || 10));
+  const DEFAULT_COUNT = Math.min(COUNT_CEILING, Math.max(1, Math.floor(settings.jumlahDefault) || 2));
 
   let params;
   try {
@@ -29,15 +29,17 @@
     if (raw == null || !/^\s*\d+\s*$/.test(raw)) return { max: DEFAULT_COUNT, valid: false };
     const n = Number(raw);
     if (!Number.isSafeInteger(n) || n < 1) return { max: DEFAULT_COUNT, valid: false };
-    if (n > PREVIEW_COUNT_CEILING) return { max: PREVIEW_COUNT_CEILING, valid: false, capped: true };
+    if (n > COUNT_CEILING) return { max: COUNT_CEILING, valid: false, capped: true };
     return { max: n, valid: true };
   }
 
   const nameInfo = readName(params.get("to"));
   const countInfo = readCount(params.get("max"));
+  const fallback = params.has("to") ? "" : settings.namaContoh;
+  const displayName = nameInfo.valid ? nameInfo.name : fallback;
 
   const guest = {
-    guestName: nameInfo.valid ? nameInfo.name : "Guest",
+    guestName: displayName || settings.namaUmum,
     hasPersonalName: nameInfo.valid,
     nameIssue: nameInfo.reason,
     maxGuests: countInfo.max,
@@ -48,27 +50,20 @@
   function applyName() {
     document.querySelectorAll(".bp-dynamic-guest-name").forEach((el) => {
       if (el.hasAttribute("data-guest-only")) {
-        el.textContent = guest.hasPersonalName ? guest.guestName : "";
+        el.textContent = displayName || "";
         const wrap = el.closest(".closing__guest");
-        if (wrap) wrap.hidden = !guest.hasPersonalName;
+        if (wrap) wrap.hidden = !displayName;
         return;
       }
-      el.textContent = guest.hasPersonalName ? guest.guestName : el.dataset.fallback || "Guest";
+      el.textContent = guest.guestName;
     });
 
     const input = document.getElementById("guest_name");
     if (!input) return;
     const hint = document.getElementById("guest_name-hint");
-    if (guest.hasPersonalName) {
-      input.value = guest.guestName;
-      input.readOnly = true;
-      if (hint) hint.hidden = false;
-    } else {
-      // Preview: allow manual entry instead of silently replying as "Guest".
-      input.value = "";
-      input.readOnly = false;
-      if (hint) hint.hidden = true;
-    }
+    input.value = displayName || "";
+    input.readOnly = guest.hasPersonalName;
+    if (hint) hint.hidden = !guest.hasPersonalName;
     input.dispatchEvent(new Event("input"));
   }
 
@@ -87,10 +82,6 @@
 
   window.ClaireGuest = guest;
 
-  function init() {
-    applyName();
-    applyCount();
-  }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
-  else init();
-})();
+  applyName();
+  applyCount();
+}
