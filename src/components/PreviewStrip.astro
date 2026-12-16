@@ -1,0 +1,19 @@
+---
+import type { Delivery, Invitation } from '@/lib/data';
+
+interface Props {
+  invitation: Invitation;
+  delivery: Delivery;
+}
+const { invitation: inv, delivery } = Astro.props;
+const couple = `${inv.names.first} & ${inv.names.second}`;
+---
+
+{inv.edition === 'preview' && (
+  <p class="preview-strip" data-preview>
+    <strong>Private preview.</strong> Placeholder photos and film, unconfirmed details.
+    {delivery.mode === 'static'
+      ? ` Nothing on this page is sent to ${couple}.`
+      : ` RSVP replies on this page are sent to ${couple}.`}
+  </p>
+)}

@@ -1,0 +1,24 @@
+/* One variable file per retained style (R6). Playfair roman and italic carry a
+   400–900 axis, Inter a 100–900 axis. Bodoni Moda and Lausanne are retired from
+   the design; their files are kept in assets/fonts but no longer requested. */
+@font-face {
+  font-family: "Playfair Display";
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("/assets/fonts/playfair-display/400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Playfair Display";
+  font-style: italic;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("/assets/fonts/playfair-display/400-italic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/assets/fonts/inter/400-normal.woff2") format("woff2");
+}

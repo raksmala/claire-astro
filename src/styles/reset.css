@@ -1,0 +1,17 @@
+/* Reset · readable defaults. No scroll lock or smooth scrolling here:
+   only a live modal may lock the page (see components.css). */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body, h1, h2, h3, h4, h5, h6, p, ul, ol, dl, dd, figure, blockquote, fieldset, legend {
+  margin: 0;
+  padding: 0;
+}
+fieldset { border: 0; min-width: 0; }
+ul, ol { list-style: none; }
+img, video, picture, svg { max-width: 100%; display: block; }
+img, video { height: auto; }
+button, input, select, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
+button { cursor: pointer; }
+a { color: inherit; }
+[hidden] { display: none !important; }
+dialog { padding: 0; border: 0; color: inherit; max-width: none; max-height: none; }

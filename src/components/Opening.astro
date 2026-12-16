@@ -1,0 +1,115 @@
+---
+/** 01 · One opening in two states (closed letter, open caption). */
+import type { Invitation } from '@/lib/data';
+
+interface Props {
+  invitation: Invitation;
+}
+const { invitation: inv } = Astro.props;
+const { first, second } = inv.names;
+const wideSizes = 'min(1248px, 100vw - 2 * clamp(48px, 6.6667vw, 96px))';
+const img = (name: string, w: number, ext: string) => `/assets/img/edit/${name}-${w}.${ext} ${w}w`;
+const set = (name: string, widths: number[], ext: string) =>
+  widths.map((w) => img(name, w, ext)).join(', ');
+---
+
+<section class="opening" id="home" aria-labelledby="couple-title" data-state="closed">
+  <div class="wrap">
+    <div class="stage" id="section-cover">
+      <div class="frame" id="frame-a">
+        <picture>
+          <source
+            media="(min-width: 1024px)"
+            type="image/webp"
+            width="1560"
+            height="780"
+            srcset={set('a-wide', [1248, 1560], 'webp')}
+            sizes={wideSizes}
+          />
+          <source
+            media="(min-width: 1024px)"
+            width="1560"
+            height="780"
+            srcset={set('a-wide', [1248, 1560], 'jpg')}
+            sizes={wideSizes}
+          />
+          <source
+            media="(min-width: 700px)"
+            type="image/webp"
+            width="1560"
+            height="1040"
+            srcset={set('a-mid', [1024, 1560], 'webp')}
+            sizes="calc(100vw - 80px)"
+          />
+          <source
+            media="(min-width: 700px)"
+            width="1560"
+            height="1040"
+            srcset={set('a-mid', [1024, 1560], 'jpg')}
+            sizes="calc(100vw - 80px)"
+          />
+          <source
+            type="image/webp"
+            width="900"
+            height="1125"
+            srcset={set('a-tall', [440, 720, 900], 'webp')}
+            sizes="min(440px, 100vw - 40px)"
+          />
+          <img
+            class="frame__img"
+            id="photo-a"
+            src="/assets/img/edit/a-tall-720.jpg"
+            width="900"
+            height="1125"
+            srcset={set('a-tall', [440, 720, 900], 'jpg')}
+            sizes="min(440px, 100vw - 40px)"
+            fetchpriority="high"
+            decoding="async"
+            alt="Placeholder photograph: a couple stand close together in tall golden grass, hills behind them."
+          />
+        </picture>
+      </div>
+
+      <div class="letter" id="letter">
+        <div class="letter__top letter-part">
+          <p class="label">The wedding of</p>
+          <p class="cover-title" aria-hidden="true">
+            <span class="cover-title__a">{first}</span>{' '}
+            <span class="cover-title__b">
+              <span class="amp">&amp;</span> {second}
+            </span>
+          </p>
+        </div>
+        <div class="letter__bottom letter-part">
+          <p class="letter__date" data-wedding-date>
+            {inv.dateLabel}
+          </p>
+          <p class="letter__greeting">
+            Dear{' '}
+            <span class="bp-dynamic-guest-name" data-fallback="Guest">
+              Guest
+            </span>
+          </p>
+          <p class="letter__courtesy">We apologize if there is any misspelling of name or title.</p>
+          <a class="btn btn--primary" id="btn-lets-open" href="#couple">
+            Open invitation
+          </a>
+        </div>
+      </div>
+
+      <div
+        class="caption"
+        id="open-caption"
+        tabindex="-1"
+        aria-label={`${first} and ${second}’s invitation`}
+      >
+        <h1 class="signature" id="couple-title">
+          {first} <span class="amp">&amp;</span> {second}
+        </h1>
+        <p class="caption__date" data-wedding-date>
+          {inv.dateLabel}
+        </p>
+      </div>
+    </div>
+  </div>
+</section>

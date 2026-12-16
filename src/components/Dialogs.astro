@@ -1,0 +1,136 @@
+---
+/** Menu, gift details and photo viewer: one native <dialog> each (scripts/dialogs.js). */
+import type { Invitation } from '@/lib/data';
+import { scriptJson } from '@/lib/json';
+import ReviewNote from './ReviewNote.astro';
+
+interface Props {
+  invitation: Invitation;
+}
+const { gift } = Astro.props.invitation;
+// Numbers are only ever shipped when the couple has approved them.
+const giftData = {
+  approved: gift.approved,
+  accounts: gift.accounts.map((a) => ({ ...a, number: gift.approved ? a.number : null })),
+};
+const menu = [
+  ['#home', 'Home'],
+  ['#profile', 'Couple'],
+  ['#lovestory', 'Story'],
+  ['#weddingevent', 'Details'],
+  ['#rsvp', 'RSVP'],
+  ['#weddinggift', 'Gifts'],
+  ['#film', 'Film'],
+  ['#gallery', 'Photos'],
+  ['#thanks', 'Thanks'],
+];
+---
+
+<!-- Menu -->
+<dialog class="layer layer--paper" id="popup-nav" aria-labelledby="menu-title">
+  <div class="layer__panel layer__panel--menu">
+    <div class="layer__head">
+      <h2 class="note-title" id="menu-title">
+        Menu
+      </h2>
+      <a class="layer__close text-link" href="#top" data-close>
+        Close
+      </a>
+    </div>
+    <nav aria-labelledby="menu-title">
+      <ol class="menu-list">
+        {menu.map(([href, label]) => (
+          <li>
+            <a href={href} data-nav>
+              {label} <span aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  </div>
+</dialog>
+
+<!-- Gift details -->
+<dialog class="layer layer--paper" id="popup-bank" aria-labelledby="gift-title">
+  <div class="layer__panel layer__panel--gift">
+    <div class="layer__head">
+      <h2 class="note-title" id="gift-title">
+        Gift details
+      </h2>
+      <a class="layer__close text-link" href="#weddinggift" data-close>
+        Close
+      </a>
+    </div>
+    <ReviewNote text={gift.dialogNote} />
+    <div class="gift-layout">
+      <ul class="accounts" id="accounts"></ul>
+      <form class="form form--gift" id="gift-confirm-form" novalidate>
+        <h3 class="name-title gift-form__title">Let us know</h3>
+        <p class="field__hint">Preview only: this form does not send anything.</p>
+        <div class="field">
+          <label for="gift-name">Full name</label>
+          <input
+            id="gift-name"
+            name="full_name"
+            type="text"
+            maxlength="100"
+            required
+            autocomplete="name"
+          />
+        </div>
+        <div class="field">
+          <label for="gift-bank">Recipient</label>
+          <select id="gift-bank" name="recipient" required>
+            <option value="">Choose a recipient</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="gift-amount">Amount</label>
+          <input id="gift-amount" name="amount" type="text" inputmode="numeric" maxlength="20" />
+        </div>
+        <div class="field">
+          <label for="gift-note">
+            Note <span class="field__optional">(optional)</span>
+          </label>
+          <textarea id="gift-note" name="note" rows="3" maxlength="300"></textarea>
+        </div>
+        <button type="submit" class="btn btn--primary btn--block-m">
+          Check details
+        </button>
+        <p class="form__result" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </div>
+</dialog>
+
+<!-- Photo viewer -->
+<dialog class="layer layer--night viewer lightbox" id="lightbox" aria-labelledby="viewer-title">
+  <div class="viewer__bar viewer__bar--top">
+    <h2 class="visually-hidden" id="viewer-title">
+      Photographs
+    </h2>
+    <p class="viewer__count" id="viewer-count" aria-live="polite"></p>
+    <button type="button" class="text-link text-link--night" id="lightbox-close" data-close>
+      Close
+    </button>
+  </div>
+  <div class="viewer__stage" id="viewer-stage">
+    <p class="viewer__error" id="viewer-error" hidden>
+      This photo could not be loaded.{' '}
+      <button type="button" class="text-link text-link--night" id="viewer-retry">
+        Try again
+      </button>
+    </p>
+  </div>
+  <div class="viewer__bar viewer__bar--bottom">
+    <button type="button" class="text-link text-link--night" id="lightbox-prev">
+      Previous
+    </button>
+    <button type="button" class="text-link text-link--night" id="lightbox-next">
+      Next
+    </button>
+  </div>
+</dialog>
+
+<script type="application/json" id="gift-data" set:html={scriptJson(giftData)} />

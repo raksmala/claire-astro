@@ -1,0 +1,17 @@
+---
+/** A review note for the couple. Rendered only in the preview edition. */
+import { getInvitation } from '@/lib/data';
+
+interface Props {
+  text?: string | undefined;
+  class?: string;
+}
+const { text, class: extra } = Astro.props;
+const show = getInvitation().edition === 'preview' && Boolean(text);
+---
+
+{show && (
+  <p class:list={[extra, 'review-note']} data-preview>
+    {text}
+  </p>
+)}

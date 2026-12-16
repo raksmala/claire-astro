@@ -1,0 +1,11 @@
+dist
+.astro
+.wrangler
+node_modules
+package-lock.json
+
+# Ported from the static build as they were reviewed; format separately if wanted.
+src/scripts
+src/styles
+*.md
+public

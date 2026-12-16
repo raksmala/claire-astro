@@ -1,0 +1,45 @@
+---
+import '@/styles/reset.css';
+import '@/styles/fonts.css';
+import '@/styles/main.css';
+import '@/styles/components.css';
+
+interface Props {
+  title: string;
+  description: string;
+  themeColor: string;
+  noindex?: boolean;
+  edition?: 'preview' | 'guest';
+}
+
+const { title, description, themeColor, noindex = false, edition } = Astro.props;
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+---
+
+<!doctype html>
+<html lang="en" class="no-js" data-edition={edition}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="theme-color" content={themeColor} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <link rel="icon" href="data:," />
+    <title>{title}</title>
+    <script is:inline>
+      document.documentElement.classList.replace('no-js', 'js');
+    </script>
+    <link
+      rel="preload"
+      href="/assets/fonts/playfair-display/400-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <meta name="generator" content={Astro.generator} />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
