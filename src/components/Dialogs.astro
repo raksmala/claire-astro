@@ -10,40 +10,6 @@
     </div>
     <div class="gift-layout">
       <ul class="accounts" id="accounts"></ul>
-      <form class="form form--gift" id="gift-confirm-form" novalidate>
-        <h3 class="name-title gift-form__title">Rincian Hadiah</h3>
-        <div class="field">
-          <label for="gift-name">Nama lengkap</label>
-          <input
-            id="gift-name"
-            name="full_name"
-            type="text"
-            maxlength="100"
-            required
-            autocomplete="name"
-          />
-        </div>
-        <div class="field">
-          <label for="gift-bank">Penerima</label>
-          <select id="gift-bank" name="recipient" required>
-            <option value="">Pilih penerima</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="gift-amount">Nominal (Rp)</label>
-          <input id="gift-amount" name="amount" type="text" inputmode="numeric" maxlength="20" />
-        </div>
-        <div class="field">
-          <label for="gift-note">
-            Pesan <span class="field__optional">(opsional)</span>
-          </label>
-          <textarea id="gift-note" name="note" rows="3" maxlength="300"></textarea>
-        </div>
-        <button type="submit" class="btn btn--primary btn--block-m">
-          Periksa rincian
-        </button>
-        <p class="form__result" role="status"></p>
-      </form>
     </div>
   </div>
 </dialog>

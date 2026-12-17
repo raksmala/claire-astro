@@ -140,7 +140,7 @@ html.has-layer { overflow: hidden; }
   background: #111;
   color: var(--ink);
 }
-.layer__panel--gift { width: min(60rem, 100%); }
+.layer__panel--gift { width: min(36rem, 100%); }
 @media (min-width: 700px) { .layer__panel { padding: 2rem; } }
 .layer__head {
   display: flex;
@@ -175,11 +175,6 @@ html.has-layer { overflow: hidden; }
 .account__copy { grid-column: 2; grid-row: 1 / span 3; }
 .account__status { grid-column: 1 / -1; font-size: var(--type-small); }
 .account__status:empty { display: none; }
-.gift-form__title { margin-bottom: var(--s-2); }
-.form--gift { margin-top: 0; }
-@media (min-width: 816px) {
-  .gift-layout { grid-template-columns: 1fr 1fr; gap: var(--s-6); align-items: start; }
-}
 
 /* Viewer (lightbox) */
 .viewer[open] {

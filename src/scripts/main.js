@@ -119,7 +119,6 @@ function initGifts({ hadiah, mempelai }, couple) {
   const button = document.getElementById("btn-open-gift");
   const layer = document.getElementById("popup-bank");
   const list = document.getElementById("accounts");
-  const select = document.getElementById("gift-bank");
   if (!hadiah?.rekening?.length || !window.RDDialogs?.supported) {
     document.getElementById("weddinggift").hidden = true;
     return;
@@ -165,28 +164,8 @@ function initGifts({ hadiah, mempelai }, couple) {
       });
     } else number.classList.add("account__number--pending");
     list.append(item);
-    select.add(new Option(holder + " · " + account.bank, account.id));
   }
 
-  const form = document.getElementById("gift-confirm-form");
-  form.addEventListener("submit", event => {
-    event.preventDefault();
-    const msg = form.querySelector(".form__result");
-    const name = document.getElementById("gift-name");
-    const fields = [name, select];
-    const missing = fields.filter(input => !input.value.trim());
-    fields.forEach(input => input.setAttribute("aria-invalid", String(!input.value.trim())));
-    msg.classList.toggle("is-error", missing.length > 0);
-    if (missing.length) {
-      msg.textContent = "Lengkapi nama dan pilih penerima hadiah.";
-      missing[0].focus();
-      return;
-    }
-    const amount = document.getElementById("gift-amount").value.replace(/\D/g, "");
-    const note = document.getElementById("gift-note").value.trim();
-    const value = amount ? " sebesar Rp" + BigInt(amount).toLocaleString("id-ID") : "";
-    msg.textContent = `Hadiah${value} dari ${name.value.trim()} untuk ${select.selectedOptions[0].text}.${note ? " “" + note + "”" : ""}`;
-  });
   window.RDDialogs.bind(layer);
   button.addEventListener("click", () => window.RDDialogs.open(layer, {
     opener: button,

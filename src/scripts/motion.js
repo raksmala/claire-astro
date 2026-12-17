@@ -127,7 +127,7 @@ function initPrologue() {
 function initScrollMotion() {
   if (motionPreference.matches || !window.IntersectionObserver || !Element.prototype.animate) return;
   const pending = new Set(document.querySelectorAll([
-    ".person__photo", ".person__bio", ".spread__amp", ".chapter-title", ".story__place", ".year",
+    ".person__photo", ".person__bio", ".spread__amp", ".chapter-title", ".story__note", ".story__place", ".year",
     ".details__when", ".event", ".reply__intro", ".reply__wishes-col", ".gifts__grid",
     ".film__frame", ".print__frame", ".closing__title", ".closing__guest", ".closing__text", ".closing__signature",
   ].join(",")));

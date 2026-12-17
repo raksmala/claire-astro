@@ -89,6 +89,8 @@ export const InvitationSchema = z
       foto: asset,
       fotoPotret: asset.optional(),
       alt: z.string(),
+      pembuka: text.optional(),
+      penutup: text.optional(),
       bagian: z.array(z.object({ tahun: text, judul: text, isi: text })),
     }),
     zonaWaktu: z.literal('Asia/Jakarta'),

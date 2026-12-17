@@ -186,6 +186,13 @@ body {
 }
 
 .story, .details, .reply, .album { padding-block: var(--chapter); scroll-margin-top: calc(-1 * var(--chapter)); }
+.story__note {
+  max-width: 48ch;
+  margin-top: 1.5rem;
+  font: italic 400 clamp(1.125rem, 2vw, 1.625rem)/1.55 var(--serif);
+  text-wrap: balance;
+}
+.years + .story__note { margin: var(--group) auto 0; text-align: center; }
 .story__place { width: 100%; aspect-ratio: 2/1; overflow: hidden; margin: var(--group) 0; }
 @media (orientation: portrait) { .story__place { aspect-ratio: 4/3; } }
 .year {
