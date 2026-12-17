@@ -25,7 +25,8 @@ describe('undangan.json', () => {
 
   it('rejects an event that ends before it starts', () => {
     const bad = clone();
-    bad.acara[0]!.selesai = '2027-08-21T07:00:00+07:00';
+    const acara = bad.acara[0]!;
+    acara.selesai = new Date(Date.parse(acara.mulai) - 60 * 60 * 1000).toISOString();
     expect(() => parseInvitation(bad)).toThrow(/selesai harus setelah mulai/);
   });
 
@@ -38,6 +39,7 @@ describe('undangan.json', () => {
   it('rejects verified gift accounts that are not plain digits', () => {
     const bad = clone();
     bad.hadiah.terverifikasi = true;
+    bad.hadiah.rekening[0]!.nomor = '•••• •••• 21';
     expect(() => parseInvitation(bad)).toThrow(/angka saja/);
   });
 
