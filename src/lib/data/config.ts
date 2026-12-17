@@ -22,12 +22,19 @@ export function readDelivery(env: Env): Delivery {
     throw new Error(`PUBLIC_DATA_SOURCE must be "static" or "supabase", not "${source}"`);
   }
   const url = str(env['PUBLIC_SUPABASE_URL']).replace(/\/+$/, '');
-  const anonKey = str(env['PUBLIC_SUPABASE_ANON_KEY']);
+  // New projects have a publishable key (sb_publishable_…); older ones a legacy anon JWT.
+  // Both map to the anon role, so row level security treats them the same.
+  const anonKey = str(env['PUBLIC_SUPABASE_PUBLISHABLE_KEY']) || str(env['PUBLIC_SUPABASE_ANON_KEY']);
   if (!/^https:\/\/[^/\s]+$/.test(url)) {
     throw new Error('PUBLIC_SUPABASE_URL must be the project URL, e.g. https://abcd.supabase.co');
   }
   if (!anonKey) {
-    throw new Error('PUBLIC_SUPABASE_ANON_KEY is required when PUBLIC_DATA_SOURCE=supabase');
+    throw new Error(
+      'PUBLIC_SUPABASE_PUBLISHABLE_KEY (or the legacy PUBLIC_SUPABASE_ANON_KEY) is required when PUBLIC_DATA_SOURCE=supabase',
+    );
+  }
+  if (anonKey.startsWith('sb_secret_')) {
+    throw new Error('That is a secret key. Use the publishable key (sb_publishable_…) in the site.');
   }
   return { mode: 'supabase', url, anonKey };
 }

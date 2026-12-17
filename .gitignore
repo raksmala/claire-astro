@@ -25,3 +25,7 @@ supabase/.branches/
 
 # files the Claude app saves next to the project
 Claude outputs/
+
+# real guest names and their links
+guests.csv
+guest-links.csv

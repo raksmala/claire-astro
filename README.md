@@ -64,7 +64,8 @@ Chosen at build time with `PUBLIC_DATA_SOURCE` (see `.env.example`):
 | `static` (default) | No backend. A reply is saved in the guest's browser only ("Simpan di perangkat ini"), and the guestbook shows `rsvp.ucapan` from `undangan.json` plus wishes saved on that device. |
 | `supabase` | Replies are inserted into Supabase ("Kirim jawaban" / "sudah terkirim"). The guestbook shows only wishes the guest chose to share and you approved; `rsvp.ucapan` is not shown. |
 
-Supabase setup is in [supabase/README.md](supabase/README.md). The browser uses only the public anon
+Supabase setup is in [SUPABASE_SETUP.md](SUPABASE_SETUP.md) (step by step) and [supabase/README.md](supabase/README.md).
+Personal guest links: `npm run links -- https://<site>` turns `guests.csv` into `guest-links.csv`. The browser uses only the public anon
 key; row level security lets it insert replies and nothing else.
 
 ## Deploy to Cloudflare

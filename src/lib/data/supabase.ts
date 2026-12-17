@@ -17,10 +17,12 @@ export function createSupabaseDelivery({
   anonKey,
   fetch: f = globalThis.fetch,
 }: SupabaseConfig) {
-  const headers = {
+  // A publishable key (sb_publishable_…) is not a JWT and goes in `apikey` only; Supabase
+  // rejects it as a Bearer token. A legacy anon key is a JWT and is sent in both.
+  const headers: Record<string, string> = {
     apikey: anonKey,
-    Authorization: `Bearer ${anonKey}`,
     'Content-Type': 'application/json',
+    ...(isJwt(anonKey) ? { Authorization: `Bearer ${anonKey}` } : {}),
   };
 
   async function sendReply(input: ReplyInput): Promise<SendResult> {
@@ -61,6 +63,10 @@ export function createSupabaseDelivery({
   }
 
   return { sendReply, listWishes };
+}
+
+function isJwt(key: string): boolean {
+  return /^eyJ[\w-]*\.[\w-]+\.[\w-]+$/.test(key);
 }
 
 export type SupabaseDelivery = ReturnType<typeof createSupabaseDelivery>;

@@ -3,7 +3,8 @@ import { ReplySchema } from '@/lib/data/schema';
 import { createSupabaseDelivery } from '@/lib/data/supabase';
 
 const url = 'https://abcd.supabase.co';
-const anonKey = 'anon-key';
+const anonKey = 'sb_publishable_test_abc123';
+const legacyJwt = 'eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiYW5vbiJ9.c2lnbmF0dXJl';
 
 function mockFetch(response: Response | Error) {
   return vi.fn<typeof fetch>(async () => {
@@ -65,11 +66,9 @@ describe('Supabase delivery', () => {
     const [target, init] = f.mock.calls[0]!;
     expect(target).toBe(`${url}/rest/v1/rsvps`);
     expect(init?.method).toBe('POST');
-    expect(init?.headers).toMatchObject({
-      apikey: anonKey,
-      Authorization: `Bearer ${anonKey}`,
-      Prefer: 'return=minimal',
-    });
+    expect(init?.headers).toMatchObject({ apikey: anonKey, Prefer: 'return=minimal' });
+    // A publishable key is not a JWT: Supabase rejects it as a Bearer token.
+    expect(init?.headers).not.toHaveProperty('Authorization');
     expect(JSON.parse(String(init?.body))).toEqual({
       guest_name: 'Ana',
       attendance: 'attending',
@@ -77,6 +76,16 @@ describe('Supabase delivery', () => {
       party_size: 2,
       message: 'Congratulations',
       share_wish: true,
+    });
+  });
+
+  it('sends a legacy anon JWT as the Bearer token too', async () => {
+    const f = mockFetch(new Response(null, { status: 201 }));
+    const d = createSupabaseDelivery({ url, anonKey: legacyJwt, fetch: f });
+    await d.sendReply({ name: 'Ana', status: 'not_attending' });
+    expect(f.mock.calls[0]![1]?.headers).toMatchObject({
+      apikey: legacyJwt,
+      Authorization: `Bearer ${legacyJwt}`,
     });
   });
 
